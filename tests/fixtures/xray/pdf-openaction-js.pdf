@@ -1,0 +1,87 @@
+%PDF-1.7
+%
+
+1 0 obj
+<<
+/Type /Pages
+/Kids [ 3 0 R ]
+/Count 1
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction 6 0 R
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 1 0 R
+/Resources <<
+/Font <<
+/Helvetica-7098480789 4 0 R
+/Helvetica-9742682568 4 0 R
+/Helvetica-2000805986 4 0 R
+>>
+/XObject <<
+>>
+/ExtGState <<
+>>
+>>
+/MediaBox [ 0 0 595 842 ]
+/Annots [ ]
+/Contents [ 5 0 R ]
+>>
+endobj
+
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+>>
+endobj
+
+5 0 obj
+<<
+/Filter /FlateDecode
+/Length 264
+>>
+stream
+xœ•‘ÁJÄ0†ïyŠœu’&ÿL@<l·Áƒ!/ ²Š¢‡ñùıÓV\V°CR23L¿/İ»Msrü÷zr—7»×ÏİÇóÃı¹J±d¢V|ˆ¾=º˜|»uleñjâÛ›»ÊA3‚FMÈ1j‰¢s[FÏó jd>ÁùŒ˜…Kç
+§`§kß^\;sSswnÿ7eÑa1ÃNRb¥8}$á@%gæ&ıë?T$©³‡1Ç(ë•#k6ıê]&Tô§`˜³•f¹×zï2=Í·ÀºıÏ-ŠˆI.†“niu;d2M½vªÕ²[ÜùBwüOh@Êºz*O›ÅAûÔ‚ñÈâşv}è
+endstream
+endobj
+
+6 0 obj
+<<
+/Type /Action
+/S /JavaScript
+/JS (app.alert('X-ray fixture');)
+>>
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000016 00000 n 
+0000000076 00000 n 
+0000000144 00000 n 
+0000000395 00000 n 
+0000000493 00000 n 
+0000000830 00000 n 
+
+trailer
+<<
+/Size 7
+/Root 2 0 R
+>>
+
+startxref
+915
+%%EOF

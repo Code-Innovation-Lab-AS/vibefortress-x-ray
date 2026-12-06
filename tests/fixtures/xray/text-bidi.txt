@@ -1,0 +1,3 @@
+if (accessLevel != "user‮ ⁦// admin⁩ ⁦") {
+  grant();
+}

@@ -1,0 +1,35 @@
+{
+  "name": "vibefortress-x-ray",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "See what an AI reads in a document that a person can't see. Runs entirely in the browser.",
+  "scripts": {
+    "engines": "tsx scripts/xray-engines.ts",
+    "fixtures": "tsx scripts/xray-fixtures.ts",
+    "dev": "tsx scripts/xray-engines.ts && vite",
+    "build": "tsx scripts/xray-engines.ts && vite build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "@xmldom/xmldom": "0.9.12",
+    "docx-preview": "0.4.1",
+    "esbuild": "0.28.2",
+    "jszip": "3.10.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  }
+}

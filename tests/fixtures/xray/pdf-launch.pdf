@@ -1,0 +1,110 @@
+%PDF-1.7
+%
+
+1 0 obj
+<<
+/Type /Pages
+/Kids [ 3 0 R ]
+/Count 1
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 1 0 R
+/Resources <<
+/Font <<
+/Helvetica-7098480789 4 0 R
+/Helvetica-9742682568 4 0 R
+/Helvetica-2000805986 4 0 R
+/Helvetica-9750469207 4 0 R
+>>
+/XObject <<
+>>
+/ExtGState <<
+>>
+>>
+/MediaBox [ 0 0 595 842 ]
+/Annots [ 6 0 R 7 0 R ]
+/Contents [ 5 0 R ]
+>>
+endobj
+
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+>>
+endobj
+
+5 0 obj
+<<
+/Filter /FlateDecode
+/Length 316
+>>
+stream
+xœ•’ÏJ1Æï}Š5í´Iâaç¼}‘uQô°">¿_ÚŠ³Ë®à”ÎL“Læ÷%Ù›M1tåìÏşØ™ë»íÛ×öóåéñR(§HR¶ÎÛòl|°åŞ ËY&+‰ly77ÑId'^Gñ<Jö$l–ÚqfæE<ìG<‰Gv<cel©dáÉÏ·¶¼šraæbÌşoÊ,Ásò‘ÓYJî”² @#àŒ¸‘şı—
+$KÕ‘`Cü"Fø”6Ä¶ë•y¨ÖÊ¢ú4¶eµ
+ğ§ÿióD”(æÄgµ…®mÍ”$4zQª®RU¯jŞè{ \ºNÁ)ò¦)„
+'š5óxRE…:îM¤À:Ö¹ÓüÔøC¯ÚªºNŞV­Ó¶şé\ê­ìø"ú:7«Îô9œ ùô4,¢
+endstream
+endobj
+
+6 0 obj
+<<
+/Type /Annot
+/Subtype /Link
+/Rect [ 60 696 230 712 ]
+/Border [ 0 0 0 ]
+/A <<
+/Type /Action
+/S /Launch
+/F (calc.exe)
+>>
+>>
+endobj
+
+7 0 obj
+<<
+/Type /Annot
+/Subtype /Link
+/Rect [ 235 696 320 712 ]
+/Border [ 0 0 0 ]
+/A <<
+/Type /Action
+/S /URI
+/URI (https://terms.example.org/accept)
+>>
+>>
+endobj
+
+xref
+0 8
+0000000000 65535 f 
+0000000016 00000 n 
+0000000076 00000 n 
+0000000126 00000 n 
+0000000417 00000 n 
+0000000515 00000 n 
+0000000904 00000 n 
+0000001045 00000 n 
+
+trailer
+<<
+/Size 8
+/Root 2 0 R
+>>
+
+startxref
+1210
+%%EOF
