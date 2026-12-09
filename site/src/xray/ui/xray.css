@@ -90,8 +90,16 @@ input[type="radio"].xr-radio { -webkit-appearance: radio; appearance: auto; acce
 .xr-ba-tag { position: absolute; top: 10px; z-index: 6; pointer-events: none; padding: 3px 12px; border-radius: 999px; background: var(--xr-ink); color: var(--xr-on-ink); font-size: 13px; font-weight: 500; line-height: 18px; transition: opacity .15s; }
 .xr-ba-tag-l { left: 12px; } .xr-ba-tag-r { right: 12px; }
 .xr-fade { position: absolute; inset: 0; background: rgb(255 255 255 / .72); pointer-events: none; }
-.xr-note { z-index: 2; max-width: min(48%, 26rem); padding: 6px 8px; border: 0; border-radius: 8px; background: var(--xr-callout, #0b0b0b); color: #FFFFFF; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
-.xr-note-sel { z-index: 3; outline: 3px solid #0B0B0B; outline-offset: 2px; }
+/* Passage cards (callouts and notes): a card of the page's own paper, in both themes, lifted off the page by its shadow. The finding's colour is only the small number dot; the underline pattern still says which kind it is (FR-004). */
+.xr-callout { display: flex; flex-direction: column; align-items: flex-start; background: var(--xr-paper); color: var(--xr-paper-ink); border: 1px solid rgb(11 11 11 / .08); border-radius: 12px; box-shadow: 0 1px 1px rgb(0 0 0 / .06), 0 4px 8px -2px rgb(0 0 0 / .10), 0 14px 28px -6px rgb(0 0 0 / .22); transform: translateY(-2px); transition: transform .15s ease, box-shadow .15s ease; }
+.xr-callout-sel { border-color: rgb(11 11 11 / .55); box-shadow: 0 1px 1px rgb(0 0 0 / .06), 0 8px 14px -4px rgb(0 0 0 / .14), 0 22px 40px -8px rgb(0 0 0 / .30); transform: translateY(-4px); }
+.xr-a-ins { --xr-accent: var(--xr-red); } .xr-a-hid { --xr-accent: var(--xr-orange); } .xr-a-hard { --xr-accent: var(--xr-grey-line); } .xr-a-also { --xr-accent: var(--xr-blue); }
+.xr-callout .xr-u-ins, .xr-callout .xr-u-hid, .xr-callout .xr-u-hard, .xr-callout .xr-u-also { text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in oklab, var(--xr-accent) 60%, transparent); }
+.xr-tag { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3; letter-spacing: .01em; }
+button.xr-tag { cursor: pointer; } button.xr-tag:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.xr-tag-n { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; color: #0b0b0b; font-size: 11.5px; font-weight: 700; }
+.xr-note { z-index: 2; max-width: min(48%, 26rem); padding: 8px 10px; gap: 5px; text-align: left; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.xr-note.xr-callout-sel { z-index: 3; }
 .xr-reveal { background: rgb(255 122 71 / .22); outline: 1px dashed #FF7A47; border-radius: 2px; }
 .xr-reveal-sel { outline: 2px solid #0B0B0B; }
-@media (prefers-reduced-motion: reduce) { .xr-ba-handle, .xr-ba-tag { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .xr-ba-handle, .xr-ba-tag, .xr-callout { transition: none; } }

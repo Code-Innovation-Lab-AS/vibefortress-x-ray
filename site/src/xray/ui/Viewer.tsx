@@ -174,20 +174,25 @@ function Pin({ x, eyes, step, seen, onPick, style }: { x: Numbered; eyes: Eyes; 
   );
 }
 
+/** The label of a passage card: the number in a small dot of the finding's colour, then the title. */
+function Tag({ x }: { x: Numbered }) {
+  return <><span aria-hidden="true" className={`xr-tag-n xr-f-${x.look}`}>{x.n}</span><span>{x.title}</span></>;
+}
+
 function Callout({ x, open, onPick, compact }: { x: Numbered; open: boolean; onPick?: (n: number) => void; compact?: boolean }) {
   if (!open) {
     return (
-      <div style={{ background: "var(--xr-callout)", borderRadius: 10, padding: "8px 10px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <button type="button" data-xr-pin={x.n} aria-expanded={false} aria-label={S.chipOpen(x.n, x.title)} onClick={() => onPick?.(x.n)} className={`xr-chip xr-f-${x.look}`} style={{ minHeight: 28, fontSize: 13, textAlign: "left" }}>{x.n} · {x.title}</button>
-        <span aria-hidden="true" style={{ color: "#FFFFFF", display: "inline-flex" }}><Icon name="down" /></span>
+      <div className={`xr-callout xr-a-${x.look}`} style={{ padding: "6px 10px", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        <button type="button" data-xr-pin={x.n} aria-expanded={false} aria-label={S.chipOpen(x.n, x.title)} onClick={() => onPick?.(x.n)} className="xr-tag" style={{ minHeight: 28, textAlign: "left" }}><Tag x={x} /></button>
+        <span aria-hidden="true" style={{ color: "var(--xr-paper-muted)", display: "inline-flex" }}><Icon name="down" /></span>
       </div>
     );
   }
   return (
-    <div data-xr-pin={x.n} style={{ background: "var(--xr-callout)", borderRadius: compact ? 10 : "max(10px, 1.6cqi)", padding: compact ? "10px 14px" : "max(10px, 1.6cqi) max(12px, 2cqi)", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: compact ? 8 : "max(6px, 1cqi)", outline: compact ? "3px solid var(--xr-ink)" : undefined, outlineOffset: 2 }}>
-      {onPick ? <button type="button" aria-label={S.chipShow(x.n, x.title)} onClick={() => onPick(x.n)} className={`xr-chip xr-f-${x.look}`}>{x.n} · {x.title}</button>
-        : <span className={`xr-chip xr-f-${x.look}`}>{x.n} · {x.title}</span>}
-      <span className={`xr-u-${x.look} ${compact ? "xr-mono" : ""}`} style={{ fontSize: compact ? 13.5 : "max(13.5px, 2cqi)", lineHeight: 1.45, color: "#FFFFFF", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>{clip(passage(x), 1200)}</span>
+    <div data-xr-pin={x.n} className={`xr-callout xr-a-${x.look} ${compact ? "xr-callout-sel" : ""}`} style={{ padding: compact ? "10px 14px" : "max(10px, 1.6cqi) max(12px, 2cqi)", gap: compact ? 8 : "max(6px, 1cqi)" }}>
+      {onPick ? <button type="button" aria-label={S.chipShow(x.n, x.title)} onClick={() => onPick(x.n)} className="xr-tag"><Tag x={x} /></button>
+        : <span className="xr-tag"><Tag x={x} /></span>}
+      <span className={`xr-u-${x.look} ${compact ? "xr-mono" : ""}`} style={{ fontSize: compact ? 13.5 : "max(13.5px, 2cqi)", lineHeight: 1.5, overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>{clip(passage(x), 1200)}</span>
     </div>
   );
 }
@@ -246,8 +251,8 @@ function FixedPage({ img, pages, list, side, step, onPick }: { img: PageImage; p
 function Note({ x, sel, onPick, style }: { x: Numbered; sel: boolean; onPick: (n: number) => void; style?: CSSProperties }) {
   return (
     <button type="button" data-xr-n={x.n} aria-label={S.pinLabel(x.n, x.title)} aria-pressed={sel} onClick={() => onPick(x.n)}
-      className={`xr-note ${sel ? "xr-note-sel" : ""}`} style={style ? { position: "absolute", ...style } : undefined}>
-      <span className={`xr-chip xr-f-${x.look}`}>{x.n} · {x.title}</span>
+      className={`xr-callout xr-note xr-a-${x.look} ${sel ? "xr-callout-sel" : ""}`} style={style ? { position: "absolute", ...style } : undefined}>
+      <span className="xr-tag"><Tag x={x} /></span>
       <span className={`xr-u-${x.look}`}>{clip(passage(x), 220)}</span>
     </button>
   );
