@@ -14,7 +14,7 @@ import { GROUPS, placeText, reasonText, rulesText } from "./format";
 import { DocxHuman, HtmlHuman, SheetsHuman, SlidesHuman, type Human } from "./HumanViews";
 import { Icon, PinPattern } from "./icons";
 import type { PageImage } from "./pdfDriver";
-import { BeforeAfter, useSplit } from "./BeforeAfter";
+import { BeforeAfter, useSplit, type FrameFit } from "./BeforeAfter";
 import { reveal } from "./reveal";
 import {
   FOLD_CHUNK, LOOK_LEGEND, boxBottom, boxTop, flowRows, foldRows, numberFindings, pageMarks, pinColumns,
@@ -103,6 +103,8 @@ export function Viewer({ a, human, rail = true, bar = true, page = true }: Viewe
     after = <FlowPage a={a} list={list} eyes="both" step={step} seen={total} numbered={surface === "lines"} onPick={go} />;
     caption = S.compareFlow;
   }
+  // A picture or a one-page file is shown whole; a longer file shows page one whole with the next peeking in under it.
+  const fit: FrameFit = surface === "picture" || pages === 1 ? "fit" : pages > 1 ? "pages" : "flow";
   const railEl = rail && (usesStepper(total) ? <GroupedRail a={a} list={list} step={step} curPage={pages >= 3 ? curPage : 0} onPick={(n) => go(n, "pin")} />
     : <Rail a={a} list={list} step={step} onPick={(n) => go(n, "pin")} />);
   if (!page) return <div ref={root} style={{ display: "flex", width: "100%", containerType: "inline-size" }}>{railEl}</div>;
@@ -112,7 +114,8 @@ export function Viewer({ a, human, rail = true, bar = true, page = true }: Viewe
     <div ref={root} style={{ display: "flex", flexWrap: "wrap", gap: "20px 24px", alignItems: "flex-start", width: "100%", containerType: "inline-size" }}>
       {pages >= 3 && <PageList list={list} pages={pages} cur={curPage} off={off.length} onPage={showPage} />}
       <section aria-label="The page, as a person sees it and as the AI reads it" style={{ flex: "999 1 420px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-        <BeforeAfter before={side(before)} after={<div ref={aiSide}>{side(after)}</div>} value={split} onChange={setSplit} scrollRef={scroller} />
+        <BeforeAfter before={side(before)} after={<div ref={aiSide}>{side(after)}</div>} value={split} onChange={setSplit} scrollRef={scroller}
+          fit={fit} moreLabel={pages > 1 ? S.morePages : undefined} />
         <p style={{ margin: 0, fontSize: 13.5, color: "var(--xr-muted)", textAlign: "center", maxWidth: 620, alignSelf: "center" }}>{caption}</p>
         {a.document.kind === "pptx" && <SlideRow a={a} list={list} step={step} onPick={go} />}
         {slideOff.length > 0 && (
@@ -221,7 +224,8 @@ function FixedPage({ img, pages, list, side, step, onPick }: { img: PageImage; p
   const gutter = wide ? 72 : 42;
   const loose = marks.filter((m) => !m.fr);
   return (
-    <div data-xr-page={img.page || undefined} style={{ position: "relative", width: "100%", maxWidth: pages ? 760 : 820, alignSelf: "center", border: "1px solid var(--xr-paper-line)", borderRadius: 6, background: "#FFFFFF", padding: `0 0 0 ${gutter}px`, overflow: "hidden" }}>
+    // As wide as fits the frame's page height (--xr-page-h), so a whole page is in view without scrolling.
+    <div data-xr-page={img.page || undefined} style={{ position: "relative", width: "100%", maxWidth: `min(${pages ? 760 : 820}px, calc(var(--xr-page-h, 100vh) * ${(img.width / Math.max(1, img.height)).toFixed(4)} + ${gutter + 2}px))`, alignSelf: "center", border: "1px solid var(--xr-paper-line)", borderRadius: 6, background: "#FFFFFF", padding: `0 0 0 ${gutter}px`, overflow: "hidden" }}>
       {pages >= 3 && <span style={{ position: "absolute", top: 8, right: 12, zIndex: 4, fontSize: 12.5, fontWeight: 500, color: "#5C5C5C", background: "rgba(255,255,255,.85)", padding: "0 4px", borderRadius: 4 }}>{S.pageOf(img.page, pages)}</span>}
       <div style={{ position: "relative" }}>
         <div style={{ position: "relative", overflow: "hidden", aspectRatio: `${img.width} / ${Math.max(1, img.height)}` }}>
@@ -234,7 +238,7 @@ function FixedPage({ img, pages, list, side, step, onPick }: { img: PageImage; p
           {ai && marks.map(({ x, fr }) => fr && (
             // The passage sits under its box, or above it near the bottom of the page.
             <Note key={`n${x.n}`} x={x} sel={step === x.n} onPick={onPick}
-              style={fr.b < 0.8 ? { left: `${Math.min(fr.l, 0.5) * 100}%`, top: `calc(${fr.b * 100}% + 6px)` } : { left: `${Math.min(fr.l, 0.5) * 100}%`, bottom: `calc(${(1 - fr.t) * 100}% + 6px)` }} />
+              style={fr.b < 0.8 ? { left: noteLeft(fr.l), top: `calc(${fr.b * 100}% + 6px)` } : { left: noteLeft(fr.l), bottom: `calc(${(1 - fr.t) * 100}% + 6px)` }} />
           ))}
           {ai && loose.length > 0 && <div style={{ position: "absolute", left: 8, right: 8, top: 8, display: "grid", justifyItems: "start", gap: 4 }}>{loose.map(({ x }) => <Note key={x.n} x={x} sel={step === x.n} onPick={onPick} />)}</div>}
         </div>
@@ -246,6 +250,9 @@ function FixedPage({ img, pages, list, side, step, onPick }: { img: PageImage; p
     </div>
   );
 }
+
+/** A note starts under its box, but never so far right that it would run off a narrow page (its widest is --xr-note-w). */
+const noteLeft = (l: number) => `max(4px, min(${(l * 100).toFixed(2)}%, calc(100% - var(--xr-note-w) - 4px)))`;
 
 /** A passage written out on the AI's side of a page or picture. */
 function Note({ x, sel, onPick, style }: { x: Numbered; sel: boolean; onPick: (n: number) => void; style?: CSSProperties }) {

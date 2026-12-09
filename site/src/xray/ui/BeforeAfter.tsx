@@ -18,27 +18,51 @@ export function useSplit(): [number, Dispatch<SetStateAction<number>>] {
   return [v, setV];
 }
 
+// How much of the next page shows under page one.
+const PEEK = 96;
+
 // Clicks on these keep their own meaning and never move the divider.
 const OWN_CLICK = "a, button, input, select, textarea, summary, label, iframe, [data-xr-n]";
 
-export function BeforeAfter({ before, after, value, onChange, scrollRef }: {
+/** `fit`: one page or a picture, sized to fit the frame, so the frame never scrolls. `pages`: page one fits and the next
+    peeks in under it. `flow`: text of any length in a frame of fixed height. Where the frame scrolls, a fade and a
+    button at its foot say there is more. */
+export type FrameFit = "fit" | "pages" | "flow";
+
+export function BeforeAfter({ before, after, value, onChange, scrollRef, fit = "flow", moreLabel }: {
   before: ReactNode; after: ReactNode; value: number; onChange: (v: number) => void; scrollRef?: RefObject<HTMLDivElement | null>;
+  fit?: FrameFit; moreLabel?: string;
 }) {
   const own = useRef<HTMLDivElement>(null);
   const scroller = scrollRef ?? own;
   const [width, setWidth] = useState(0);
   const drag = useRef<{ id: number; x: number; y: number; moving: boolean; touch: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [more, setMore] = useState(false);
+  const [cap, setCap] = useState<number | null>(null);
+  const measureMore = useCallback(() => {
+    const el = scroller.current;
+    setMore(!!el && fit !== "fit" && el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+    // Pages: the frame ends a little below page one, so the next page peeks in however narrow the screen.
+    const first = fit === "pages" ? el?.querySelector("[data-xr-page]") : null;
+    if (el && first) setCap(Math.round(first.getBoundingClientRect().bottom - el.getBoundingClientRect().top + el.scrollTop + PEEK));
+  }, [scroller, fit]);
 
   // The layers are as wide as the scroller's content box (a scrollbar, where one shows, takes the rest).
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
     setWidth(el.clientWidth);
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    measureMore();
+    const ro = new ResizeObserver(() => { setWidth(el.clientWidth); measureMore(); });
     ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);   // the content grows as pages render
     return () => ro.disconnect();
-  }, [scroller]);
+  }, [scroller, measureMore]);
+  const nextScreen = () => {
+    const el = scroller.current;
+    el?.scrollBy({ top: el.clientHeight * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
 
   const moveTo = useCallback((clientX: number) => {
     const el = scroller.current;
@@ -93,13 +117,20 @@ export function BeforeAfter({ before, after, value, onChange, scrollRef }: {
   });
 
   return (
-    <div className={`xr-ba ${dragging ? "xr-ba-dragging" : ""}`}>
-      <div ref={scroller} className="xr-ba-scroll" {...handlers(false)}>
+    <div className={`xr-ba xr-ba-${fit} ${dragging ? "xr-ba-dragging" : ""}`}>
+      <div ref={scroller} className="xr-ba-scroll" onScroll={measureMore} style={cap ? { maxHeight: `min(var(--xr-frame), ${cap}px)` } : undefined} {...handlers(false)}>
         <div className="xr-ba-grid">
           <section aria-label={S.humanViewTitle} className="xr-ba-layer" style={{ clipPath: `inset(0 ${100 - value}% 0 0)` }}>{before}</section>
           <section aria-label={S.aiViewTitle} className="xr-ba-layer" style={{ clipPath: `inset(0 0 0 ${value}%)` }}>{after}</section>
         </div>
       </div>
+      <div aria-hidden="true" className="xr-ba-more" style={{ opacity: more ? 1 : 0 }} />
+      {more && (
+        <button type="button" className="xr-ba-more-btn" onClick={nextScreen}>
+          {moreLabel ?? S.moreBelow}
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+      )}
       <span aria-hidden="true" className="xr-ba-tag xr-ba-tag-l" style={{ opacity: value < 18 ? 0 : 1 }}>{S.humanEyes}</span>
       <span aria-hidden="true" className="xr-ba-tag xr-ba-tag-r" style={{ opacity: value > 82 ? 0 : 1 }}>{S.aiEyes}</span>
       <div className="xr-ba-divider" style={px === null ? { left: `${value}%` } : { left: 0, transform: `translateX(${px}px)` }} {...handlers(true)}>

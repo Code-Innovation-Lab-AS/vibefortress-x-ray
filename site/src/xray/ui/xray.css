@@ -76,8 +76,15 @@ input[type="radio"].xr-radio { -webkit-appearance: radio; appearance: auto; acce
 /* Pages keep their height inside the scrolling page area of a long file (a flex column with a max height). */
 .xr-page-hold > * { flex: none; }
 /* The before/after slider: both sides lie in one grid cell, each clipped at the line. */
-.xr-ba { position: relative; overflow: hidden; border-radius: 20px; background: var(--xr-canvas); }
-.xr-ba-scroll { max-height: 85vh; overflow: auto; touch-action: pan-y; cursor: ew-resize; overscroll-behavior: contain; }
+.xr-ba { position: relative; overflow: hidden; border-radius: 20px; background: var(--xr-canvas);
+  /* The frame's height, and the height a page gets in it: whole, or whole with the next page's top peeking in. */
+  --xr-frame: clamp(420px, 78vh, 920px); --xr-page-h: calc(var(--xr-frame) - 162px); }
+.xr-ba-fit { --xr-page-h: calc(var(--xr-frame) - 90px); }
+.xr-ba-scroll { max-height: var(--xr-frame); overflow: auto; touch-action: pan-y; cursor: ew-resize; }
+.xr-ba-fit .xr-ba-scroll { max-height: none; overflow: hidden; }
+.xr-ba-more { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 5; pointer-events: none; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--xr-canvas) 92%, transparent)); transition: opacity .2s; }
+.xr-ba-more-btn { position: absolute; left: 50%; bottom: 12px; z-index: 8; translate: -50% 0; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; background: var(--xr-ink); color: var(--xr-on-ink); font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 10px rgb(0 0 0 / .25); cursor: pointer; }
+.xr-ba-more-btn:focus-visible { outline: 3px solid var(--xr-focus); outline-offset: 3px; }
 .xr-ba-grid { display: grid; min-height: 10rem; padding-top: 40px; }
 .xr-ba-layer { grid-area: 1 / 1; min-width: 0; background: var(--xr-canvas); }
 .xr-ba-dragging, .xr-ba-dragging * { user-select: none; -webkit-user-select: none; cursor: ew-resize; }
@@ -98,8 +105,8 @@ input[type="radio"].xr-radio { -webkit-appearance: radio; appearance: auto; acce
 .xr-tag { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3; letter-spacing: .01em; }
 button.xr-tag { cursor: pointer; } button.xr-tag:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
 .xr-tag-n { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; color: #0b0b0b; font-size: 11.5px; font-weight: 700; }
-.xr-note { z-index: 2; max-width: min(48%, 26rem); padding: 8px 10px; gap: 5px; text-align: left; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.xr-note { --xr-note-w: min(26rem, calc(100% - 8px), max(55%, 240px)); z-index: 2; max-width: var(--xr-note-w); padding: 8px 10px; gap: 5px; text-align: left; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .xr-note.xr-callout-sel { z-index: 3; }
 .xr-reveal { background: rgb(255 122 71 / .22); outline: 1px dashed #FF7A47; border-radius: 2px; }
 .xr-reveal-sel { outline: 2px solid #0B0B0B; }
-@media (prefers-reduced-motion: reduce) { .xr-ba-handle, .xr-ba-tag, .xr-callout { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .xr-ba-handle, .xr-ba-tag, .xr-callout, .xr-ba-more { transition: none; } }

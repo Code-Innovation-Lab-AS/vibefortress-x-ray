@@ -108,6 +108,8 @@ export const S = {
   aiEyes: "AI eyes",
   sliderLabel: "Move between what a person sees and what the AI reads",
   sliderValue: (human: number) => `${human}% what a person sees, ${100 - human}% what the AI reads`,
+  morePages: "More pages below",
+  moreBelow: "More below",
   comparePages: "Drag the line. Left of it, the page as a person sees it. Right of it, the same page as the AI reads it: faded, with each passage a person can't see written out where it sits.",
   comparePicture: "Drag the line. Left of it, the picture as a person sees it. Right of it, the same picture with the text a person can barely see written out where it sits.",
   compareFlow: "Drag the line. Left of it, the text as a person sees it. Right of it, a numbered strip marks each place where the AI reads something a person doesn't see; choose one to open it.",
