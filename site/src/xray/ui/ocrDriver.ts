@@ -18,6 +18,21 @@ interface TessWorker {
 
 export interface Recognised { words: OcrWord[]; contrast: number[] }
 
+/** The worker's address. A build makes it a classic script, as tesseract.js needs (it starts it with `new Worker(path)`).
+    The dev server serves it as an ES module instead, which a classic worker cannot parse, so in dev a small classic
+    stand-in imports the module and holds the messages that arrive before it has loaded. */
+function workerPath(): string {
+  const url = new URL(workerUrl, location.origin).href;
+  if (!(import.meta.env.DEV as boolean | undefined)) return url;
+  const stub = `const held = [], hold = (e) => held.push(e.data);
+self.addEventListener("message", hold);
+import(${JSON.stringify(url)}).then(() => {
+  self.removeEventListener("message", hold);
+  for (const data of held) self.dispatchEvent(new MessageEvent("message", { data }));
+});`;
+  return URL.createObjectURL(new Blob([stub], { type: "text/javascript" }));
+}
+
 export class OcrEngine {
   private constructor(private w: TessWorker, private channel: BroadcastChannel | null) {}
 
@@ -35,7 +50,7 @@ export class OcrEngine {
     const failed = new Promise<never>((_, no) => { fail = no; });
     try {
       const w = await Promise.race([failed, createWorker("eng", OEM.LSTM_ONLY, {
-        workerPath: abs(workerUrl), corePath: abs(OCR_ENGINE.base), langPath: abs(OCR_ENGINE.base.replace(/\/$/, "")),
+        workerPath: workerPath(), corePath: abs(OCR_ENGINE.base), langPath: abs(OCR_ENGINE.base.replace(/\/$/, "")),
         workerBlobURL: false, cacheMethod: "none", gzip: true,
         logger: (m: { status: string; progress: number }) => {
           if (m.status.includes("core")) core = m.progress;

@@ -32,12 +32,14 @@ async function getCore(_lstmOnly: boolean, corePath: string, res: { progress: (p
   return g.TesseractCore;
 }
 
-// tesseract.js fetches "<langPath>/eng.traineddata.gz" with the worker's own fetch: unpack it on the way in.
+// tesseract.js fetches "<langPath>/eng.traineddata.gz" with the worker's own fetch: unpack it on the way in, unless the
+// server sent it with "Content-Encoding: gzip" (as the dev server does), when the browser has unpacked it already.
 const fetchRaw = self.fetch.bind(self);
 self.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const res = await fetchRaw(input, init);
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   if (!res.ok || !res.body || !/\.traineddata\.gz$/.test(new URL(url, self.location.href).pathname)) return res;
+  if (/gzip/i.test(res.headers.get("content-encoding") ?? "")) return res;
   return new Response(res.body.pipeThrough(new DecompressionStream("gzip")), { status: res.status, statusText: res.statusText });
 };
 
