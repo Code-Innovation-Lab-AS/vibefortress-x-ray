@@ -1,12 +1,12 @@
-/* The 082 viewer (XRayViewer, XRayMarkdown, XRayLong, XRayFormats, XRayDevelop): Human eyes, Both and AI eyes on one
-   scrubber that steps Human → finding 1 … N → AI. Fixed surfaces (PDF pages, a picture) get numbered pins at the true
-   place and the selected passage in a gap cut into the page; flowing surfaces (text, Markdown, HTML, Office) get closed
-   strips where the AI meets each passage, the selected one open (D-763). What has no place on a surface is in the tray.
+/* The viewer (082, with the before/after slider): every format in one frame, what a person sees left of a line you drag
+   and the same surface as the AI reads it on the right. Fixed surfaces (PDF pages, a picture) are the same picture on
+   both sides, faded on the AI side with each passage written out next to its box and numbered pins in the margin;
+   flowing surfaces (text, Markdown, HTML, Office) get closed strips where the AI meets each passage, the chosen one open
+   (D-763); Word is drawn twice, the AI side with what Word hides shown. What has no place on a surface is in the tray.
    Pins, strips and chips carry a pattern and a number, never colour alone (FR-004). */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { S } from "../core/strings";
 import type { Analysis, Finding } from "../core/types";
-import { computeVerdict } from "../core/verdict";
 import { escapeInvisible } from "../checks/unicode";
 import { modelView } from "../checks/instructions-model";
 import { LIMITS } from "../core/limits";
@@ -14,9 +14,11 @@ import { GROUPS, placeText, reasonText, rulesText } from "./format";
 import { DocxHuman, HtmlHuman, SheetsHuman, SlidesHuman, type Human } from "./HumanViews";
 import { Icon, PinPattern } from "./icons";
 import type { PageImage } from "./pdfDriver";
+import { BeforeAfter, useSplit } from "./BeforeAfter";
+import { reveal } from "./reveal";
 import {
-  FOLD_CHUNK, LOOK_LEGEND, boxBottom, boxTop, clampStep, developPlan, eyesOf, flowRows, foldRows, numberFindings, pageMarks, pinColumns,
-  surfaceOf, usesStepper, wordBar, type Eyes, type Look, type Numbered,
+  FOLD_CHUNK, LOOK_LEGEND, boxBottom, boxTop, flowRows, foldRows, numberFindings, pageMarks, pinColumns,
+  surfaceOf, usesStepper, type Eyes, type Look, type Numbered,
 } from "./viewer-model";
 
 const FILL: Record<Look, string> = { ins: "#FF4747", hid: "#FF7A47", hard: "#B4B4B4", also: "#4A93DD" };
@@ -31,143 +33,94 @@ export interface ViewerProps {
   rail?: boolean;
   /** The "not on any page" tray and the short page list (off in the preview). */
   bar?: boolean;
-  /** Run the develop sequence when this result opens (D-765). */
-  develop?: boolean;
+  /** The slider itself; off when there is nothing to compare and only the list is shown. */
+  page?: boolean;
 }
 
-export function Viewer({ a, human, rail = true, bar = true, develop = true }: ViewerProps) {
+/** Every format in one before/after frame: left of the line what a person sees, right of it the same surface as the AI
+    reads it, every finding numbered. Choosing a finding in the list scrolls to it and moves the line just left of it, so
+    it shows on the AI side. */
+export function Viewer({ a, human, rail = true, bar = true, page = true }: ViewerProps) {
   const list = useMemo(() => numberFindings(a), [a]);
   const total = list.length;
   const surface = surfaceOf(a.document.kind);
-  const v = useMemo(() => computeVerdict(a.document, a.findings, a.checks), [a]);
-  const words = useMemo(() => wordBar(a), [a]);
-  // The first paint already matches the develop sequence's start (Human eyes, nothing developed), so finding 1 never flashes.
-  const willDevelop = () => develop && !reduced() && developPlan(list, v.hiddenWords, v.hardToSeeWords).length > 0;
-  const [step, setStepRaw] = useState(() => (willDevelop() ? 0 : total ? 1 : 0));
-  const [seen, setSeen] = useState(() => (willDevelop() ? 0 : total));
-  const [auto, setAuto] = useState<{ count: string; label: string } | null>(() => (willDevelop() ? { count: "+0", label: S.developCount } : null));
-  const [hold, setHold] = useState(false);
-  const [focus, setFocus] = useState(false);
-  const timers = useRef<number[]>([]);
-  const holdTimer = useRef(0);
+  const [step, setStep] = useState(0);   // the chosen finding, 0 for none
+  const [split, setSplit] = useSplit();
   const root = useRef<HTMLDivElement>(null);
-  const stopDevelop = useCallback(() => { timers.current.forEach(clearTimeout); timers.current = []; setAuto(null); setSeen(total); }, [total]);
+  const scroller = useRef<HTMLDivElement>(null);
+  const aiSide = useRef<HTMLDivElement>(null);
+  // Text recognition or the model may add findings later: keep the choice inside the range.
+  useEffect(() => { setStep((s) => Math.min(s, total)); }, [total]);
 
-  // A new result: develop the first passages one by one, then rest on finding 1 (D-765).
-  const key = a.document.sha256 + a.document.name;
-  useEffect(() => {
-    timers.current.forEach(clearTimeout); timers.current = [];
-    const plan = developPlan(list, v.hiddenWords, v.hardToSeeWords);
-    if (!develop || reduced() || !plan.length) { setStepRaw(total ? 1 : 0); setSeen(total); setAuto(null); return; }
-    setStepRaw(0); setSeen(0); setAuto({ count: "+0", label: S.developCount });
-    for (const p of plan) timers.current.push(window.setTimeout(() => { setStepRaw(p.step); setSeen(p.step); setAuto({ count: p.count, label: p.label }); }, p.at));
-    const end = plan[plan.length - 1].at + 1100;
-    timers.current.push(window.setTimeout(() => { setStepRaw(1); setSeen(total); setAuto(null); }, end));
-    return () => { timers.current.forEach(clearTimeout); timers.current = []; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, develop]);
-  // Text recognition or the model may add findings later: keep the step inside the range.
-  useEffect(() => { setStepRaw((s) => clampStep(s, total)); if (!auto) setSeen(total); }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const last = useRef(1);
-  const go = useCallback((n: number, scroll?: "pin" | "item") => {
-    stopDevelop();
-    const s = clampStep(n, total);
-    if (s >= 1 && s <= total) last.current = s;
-    setStepRaw(s);
-    if (scroll) requestAnimationFrame(() => {
-      const sel = scroll === "pin" ? `[data-xr-pin="${s}"]` : `[data-xr-item="${s}"]`;
-      root.current?.querySelector(sel)?.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
+  const go = useCallback((n: number, scroll?: "pin") => {
+    const s = Math.max(0, Math.min(total, Math.round(n)));
+    setStep(s);
+    if (!s || !scroll) return;
+    requestAnimationFrame(() => {
+      const el = aiSide.current?.querySelector(`[data-xr-n="${s}"]`) ?? aiSide.current?.querySelector(`[data-xr-pin="${s}"]`) ?? root.current?.querySelector(`[data-xr-pin="${s}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
+      const box = scroller.current;
+      if (!box || !box.contains(el)) return;
+      const at = ((el.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientLeft) / box.clientWidth) * 100;
+      setSplit((v) => (v > at - 2 ? Math.max(0, Math.floor(at - 4)) : v));
     });
-  }, [stopDevelop, total]);
+  }, [total, setSplit]);
 
-  const eyes: Eyes = hold ? "ai" : eyesOf(step, total);
   const cur = step >= 1 && step <= total ? list[step - 1] : null;
-  const seenWords = words.segs.find((x) => x.key === "seen")?.words ?? 0;
-  const count = eyes === "human" ? { big: seenWords.toLocaleString("en"), small: words.segs.length > 1 ? S.humanCountSome : S.humanCount }
-    : eyes === "ai" ? { big: words.total.toLocaleString("en"), small: S.aiCount }
-    : auto ? { big: auto.count, small: auto.label }
-    : { big: S.stepOf(step, total), small: cur ? S.stepWords(cur.title, cur.f.words) : "" };
-  const valueText = eyes === "human" ? S.valueHuman : eyes === "ai" ? S.valueAi(words.total) : cur ? S.valueStep(step, total, S.stepWords(cur.title, cur.f.words)) : "";
-
-  const holdOn = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button, a, input, iframe")) return;
-    clearTimeout(holdTimer.current);
-    holdTimer.current = window.setTimeout(() => { stopDevelop(); setHold(true); }, 180);
-  };
-  const holdOff = () => { clearTimeout(holdTimer.current); setHold(false); };
-
   const pages = surface === "pages" && human.kind === "pdf" ? human.images.length : 0;
-  const stepper = usesStepper(total);
-  const pageList = pages >= 3;
   // Slides: a passage on a hidden slide or in speaker notes opens as a strip under the slide row (XRayFormats); the tray
   // keeps what belongs to no slide (metadata, the file as a whole).
   const slidePart = (x: Numbered) => a.document.kind === "pptx" && !!x.f.place.partId && /^(slide|notes)/i.test(x.f.place.partId);
   const slideOff = list.filter((x) => x.loc.s === "off" && slidePart(x));
   const off = list.filter((x) => x.loc.s === "off" && !slidePart(x));
+  const flowItems = useMemo(() => list.filter((x) => x.loc.s === "flow"), [list]);
   const [curPage, setCurPage] = useState(1);
   useEffect(() => { if (cur?.loc.s === "box" && cur.loc.page) setCurPage(cur.loc.page); }, [cur]);
-  const showPage = (p: number) => { setCurPage(p); root.current?.querySelector(`[data-xr-page="${p}"]`)?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }); };
+  const showPage = (p: number) => { setCurPage(p); aiSide.current?.querySelector(`[data-xr-page="${p}"]`)?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }); };
 
-  const caption = eyes === "human" ? (total ? S.captionHuman : S.captionHumanNone) : eyes === "ai" ? S.captionAi
-    : surface === "picture" ? S.captionPicture
-    : surface === "lines" ? (a.document.kind === "markdown" ? S.captionMarkdown : S.captionFlow)
-    : a.document.kind === "docx" ? S.captionDocx : a.document.kind === "pptx" ? S.captionSlides
-    : surface === "paras" ? S.captionFlow : S.captionBoth;
+  // Both sides are drawn at the same size wherever the format allows, so they line up under the line.
+  let before: ReactNode, after: ReactNode, caption: string;
+  if (surface === "pages" && human.kind === "pdf") {
+    before = human.images.map((img) => <FixedPage key={img.page} img={img} pages={pages} list={list} side="human" step={step} onPick={go} />);
+    after = human.images.map((img) => <FixedPage key={img.page} img={img} pages={pages} list={list} side="ai" step={step} onPick={go} />);
+    caption = S.comparePages;
+  } else if (surface === "picture" && human.kind === "image") {
+    const img: PageImage = { page: 0, url: human.url, blob: human.blob, width: human.width, height: human.height, view: [0, 0, human.width, human.height] };
+    before = <FixedPage img={img} pages={0} list={list} side="human" step={step} onPick={go} />;
+    after = <FixedPage img={img} pages={0} list={list} side="ai" step={step} onPick={go} />;
+    caption = S.comparePicture;
+  } else if (human.kind === "docx") {
+    before = <div className="xr-docx-human" style={{ width: "100%" }}><DocxHuman bytes={human.bytes} /></div>;
+    after = <DocxAi bytes={human.bytes} items={flowItems} step={step} onPick={go} />;
+    caption = S.compareDocx;
+  } else if (human.kind === "html" || human.kind === "office") {
+    before = <div style={{ width: "100%" }}>{human.kind === "html" ? <HtmlHuman html={human.html} markdown={human.markdown} /> : human.view.kind === "slides" ? <SlidesHuman view={human.view} /> : <SheetsHuman view={human.view} />}</div>;
+    after = <FlowPage a={a} list={list} eyes="both" step={step} seen={total} numbered={surface === "lines"} onPick={go} />;
+    caption = S.compareDrawn;
+  } else {
+    before = <FlowPage a={a} list={list} eyes="human" step={step} seen={total} numbered={surface === "lines"} onPick={go} />;
+    after = <FlowPage a={a} list={list} eyes="both" step={step} seen={total} numbered={surface === "lines"} onPick={go} />;
+    caption = S.compareFlow;
+  }
+  const railEl = rail && (usesStepper(total) ? <GroupedRail a={a} list={list} step={step} curPage={pages >= 3 ? curPage : 0} onPick={(n) => go(n, "pin")} />
+    : <Rail a={a} list={list} step={step} onPick={(n) => go(n, "pin")} />);
+  if (!page) return <div ref={root} style={{ display: "flex", width: "100%", containerType: "inline-size" }}>{railEl}</div>;
+  const side = (body: ReactNode) => <div style={{ padding: "clamp(8px, 2.6cqi, 22px)", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>{body}</div>;
 
   return (
-    <div ref={root} style={{ display: "flex", flexWrap: "wrap", gap: "20px 24px", alignItems: "flex-start", width: "100%", containerType: "inline-size" }}
-      onKeyDown={() => auto && stopDevelop()} onPointerDown={() => auto && stopDevelop()} onTouchMove={() => auto && stopDevelop()}>
-      {pageList && <PageList list={list} pages={pages} cur={curPage} off={off.length} onPage={showPage} />}
+    <div ref={root} style={{ display: "flex", flexWrap: "wrap", gap: "20px 24px", alignItems: "flex-start", width: "100%", containerType: "inline-size" }}>
+      {pages >= 3 && <PageList list={list} pages={pages} cur={curPage} off={off.length} onPage={showPage} />}
       <section aria-label="The page, as a person sees it and as the AI reads it" style={{ flex: "999 1 420px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ position: "sticky", top: 8, zIndex: 6, background: "var(--xr-card)", border: "1px solid var(--xr-line-2)", borderRadius: 20, padding: stepper ? "8px 10px 12px" : "8px 10px 8px", display: "flex", flexDirection: "column", gap: stepper ? 10 : 0 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px 14px" }}>
-            <div role="group" aria-label={S.eyesLabel} style={{ display: "inline-flex", padding: 4, borderRadius: 999, background: "var(--xr-soft)" }}>
-              <button type="button" className="xr-seg" aria-pressed={eyes === "human"} aria-label={S.humanShort + S.eyesWord} onClick={() => go(0)}><Icon name="eye" /><span>{S.humanShort}<span className="xr-eyes-word">{S.eyesWord}</span></span></button>
-              <button type="button" className="xr-seg" aria-pressed={eyes === "both"} onClick={() => go(total ? last.current : 0)} disabled={!total}><Icon name="both" />{S.bothViews}</button>
-              <button type="button" className="xr-seg" aria-pressed={eyes === "ai"} aria-label={S.aiShort + S.eyesWord} onClick={() => go(total + 1)}><Icon name="chip" /><span>{S.aiShort}<span className="xr-eyes-word">{S.eyesWord}</span></span></button>
-            </div>
-            {stepper ? (
-              <div role="group" aria-label={S.stepperLabel} style={{ display: "inline-flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                <button type="button" aria-label={S.stepPrev} onClick={() => go(step - 1, "pin")} disabled={step <= 0} style={roundBtn(false)}><Icon name="left" /></button>
-                <span aria-live="polite" style={{ minWidth: 0 }}><span style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{count.big}</span> <span style={{ fontSize: 14, color: "var(--xr-muted)" }}>{count.small}</span></span>
-                <button type="button" aria-label={S.stepNext} onClick={() => go(step + 1, "pin")} disabled={step > total} style={roundBtn(true)}><Icon name="right" /></button>
-              </div>
-            ) : (
-              <p aria-live="polite" style={{ margin: 0, padding: "0 8px", display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
-                <span style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1, whiteSpace: "nowrap" }}>{count.big}</span>
-                <span style={{ fontSize: 14, color: "var(--xr-muted)" }}>{count.small}</span>
-              </p>
-            )}
-          </div>
-          {stepper ? (
-            <div role="progressbar" aria-label={S.stepProgress} aria-valuenow={Math.min(step, total)} aria-valuemin={0} aria-valuemax={total} style={{ height: 4, margin: "0 8px", borderRadius: 999, background: "var(--xr-line)" }}>
-              <div style={{ width: `${(Math.min(step, total) / Math.max(1, total)) * 100}%`, minWidth: 10, height: "100%", borderRadius: 999, background: "var(--xr-ink)", transition: "width .3s" }} />
-            </div>
-          ) : (
-            <Scrubber step={step} total={total} focus={focus} valueText={valueText} onStep={(n) => go(n)} onFocus={setFocus} />
-          )}
-        </div>
-
-        <div className="xr-page-hold" onPointerDown={holdOn} onPointerUp={holdOff} onPointerLeave={holdOff} onPointerCancel={holdOff} onWheel={() => auto && stopDevelop()}
-          style={{ background: "var(--xr-canvas)", borderRadius: 20, padding: "clamp(8px, 2.6cqi, 22px)", display: "flex", flexDirection: "column", alignItems: "center", gap: 10,
-            ...(pages >= 3 && eyes !== "ai" ? { maxHeight: "85vh", overflow: "auto", alignItems: "stretch" } : {}) }}>
-          {eyes === "ai" ? <Stream a={a} list={list} onPick={(n) => go(n, "item")} />
-            : surface === "pages" && human.kind === "pdf" ? human.images.map((img) => <FixedPage key={img.page} img={img} pages={pages} list={list} eyes={eyes} step={step} seen={seen} onPick={go} />)
-            : surface === "picture" && human.kind === "image" ? <FixedPage img={{ page: 0, url: human.url, blob: human.blob, width: human.width, height: human.height, view: [0, 0, human.width, human.height] }} pages={0} list={list} eyes={eyes} step={step} seen={seen} onPick={go} />
-            : eyes === "human" && human.kind === "docx" ? <div className="xr-docx-human" style={{ width: "100%" }}><DocxHuman bytes={human.bytes} /></div>
-            : eyes === "human" && human.kind === "html" ? <div style={{ width: "100%" }}><HtmlHuman html={human.html} markdown={human.markdown} /></div>
-            : eyes === "human" && human.kind === "office" ? <div style={{ width: "100%" }}>{human.view.kind === "slides" ? <SlidesHuman view={human.view} /> : <SheetsHuman view={human.view} />}</div>
-            : <FlowPage a={a} list={list} eyes={eyes} step={step} seen={seen} numbered={surface === "lines"} onPick={go} />}
-          <p style={{ margin: 0, fontSize: 13.5, color: "var(--xr-muted)", textAlign: "center", maxWidth: 620, alignSelf: "center" }}>{caption}</p>
-        </div>
-        {a.document.kind === "pptx" && eyes !== "ai" && <SlideRow a={a} list={list} step={step} onPick={go} />}
-        {slideOff.length > 0 && eyes !== "ai" && (
+        <BeforeAfter before={side(before)} after={<div ref={aiSide}>{side(after)}</div>} value={split} onChange={setSplit} scrollRef={scroller} />
+        <p style={{ margin: 0, fontSize: 13.5, color: "var(--xr-muted)", textAlign: "center", maxWidth: 620, alignSelf: "center" }}>{caption}</p>
+        {a.document.kind === "pptx" && <SlideRow a={a} list={list} step={step} onPick={go} />}
+        {slideOff.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {slideOff.map((x) => <div key={x.n} className="xr-develop" style={{ opacity: seen >= x.n ? 1 : 0.35 }}><Callout x={x} open={eyes === "both" && step === x.n} onPick={go} compact /></div>)}
+            {slideOff.map((x) => <div key={x.n}><Callout x={x} open={step === x.n} onPick={go} compact /></div>)}
           </div>
         )}
-        {bar && eyes !== "ai" && (off.length > 0 || (pages > 0 && pages < 3)) && (
+        {bar && (off.length > 0 || (pages > 0 && pages < 3)) && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "stretch" }}>
             {off.length > 0 && <Tray items={off} picture={surface === "picture"} step={step} onPick={go} />}
             {pages > 0 && pages < 3 && (
@@ -181,34 +134,30 @@ export function Viewer({ a, human, rail = true, bar = true, develop = true }: Vi
           </div>
         )}
       </section>
-      {rail && (stepper ? <GroupedRail a={a} list={list} step={step} curPage={pages >= 3 ? curPage : 0} onPick={(n) => go(n, "pin")} />
-        : <Rail a={a} list={list} step={step} onPick={(n) => go(n, "pin")} />)}
+      {railEl}
     </div>
   );
 }
 
-const roundBtn = (strong: boolean): CSSProperties => ({ width: 44, height: 44, flex: "none", borderRadius: 999, border: `1px solid ${strong ? "var(--xr-ink)" : "var(--xr-line-2)"}`, background: "var(--xr-card)", color: "var(--xr-ink)", display: "inline-flex", alignItems: "center", justifyContent: "center" });
-
-/* ---------- The dotted scrubber (Human, 1..N, AI) ---------- */
-function Scrubber({ step, total, focus, valueText, onStep, onFocus }: { step: number; total: number; focus: boolean; valueText: string; onStep: (n: number) => void; onFocus: (f: boolean) => void }) {
-  const stops = total + 2;
-  const at = (i: number) => `${((i * 100) / (stops - 1)).toFixed(2)}%`;
-  const label = (i: number) => (i === 0 ? S.humanShort : i === stops - 1 ? S.aiShort : String(i));
+/* ---------- Word, as the AI reads it: the same drawing with what Word hides shown ---------- */
+function DocxAi({ bytes, items, step, onPick }: { bytes: ArrayBuffer; items: Numbered[]; step: number; onPick: (n: number) => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [placed, setPlaced] = useState<Set<number> | null>(null);
+  const onRendered = useCallback((el: HTMLElement) => setPlaced(reveal(el, items.map((x) => ({ n: x.n, text: x.f.decoded ?? x.f.text, title: x.title })))), [items]);
+  // The drawing is made outside React, so the chosen passage is marked by hand.
+  useEffect(() => { for (const m of host.current?.querySelectorAll<HTMLElement>("[data-xr-n]") ?? []) m.classList.toggle("xr-reveal-sel", m.dataset.xrN === String(step)); }, [step, placed]);
+  const rest = placed ? items.filter((x) => !placed.has(x.n)) : [];
   return (
-    <>
-      <div style={{ position: "relative", height: 40, margin: "0 26px" }}>
-        <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 2, marginTop: -1, background: "var(--xr-ink)" }} />
-        {Array.from({ length: stops }, (_, i) => <span key={i} aria-hidden="true" style={{ position: "absolute", left: at(i), top: "50%", width: 8, height: 8, margin: "-4px 0 0 -4px", borderRadius: 999, background: "var(--xr-ink)" }} />)}
-        <div aria-hidden="true" className="xr-scrub-knob" style={{ position: "absolute", top: "50%", left: at(step), width: 32, height: 32, margin: "-16px 0 0 -16px", borderRadius: 999, background: "var(--xr-card)", border: "2px solid var(--xr-ink)", outline: focus ? "3px solid var(--xr-focus)" : "0 solid transparent", outlineOffset: 2, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--xr-ink)" }}>
-          <Icon name="both2" size={16} width={2.4} />
+    <div ref={host} style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}
+      onClick={(e) => { const n = (e.target as HTMLElement).closest<HTMLElement>(".xr-docx [data-xr-n]")?.dataset.xrN; if (n) onPick(Number(n)); }}>
+      <div className="xr-docx-human" style={{ width: "100%" }}><DocxHuman bytes={bytes} onRendered={onRendered} /></div>
+      {rest.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="xr-eyebrow">{S.compareNotOnPage}</div>
+          {rest.map((x) => <div key={x.n}><Callout x={x} open={step === x.n} onPick={onPick} compact /></div>)}
         </div>
-        <input type="range" className="xr-scrub" min={0} max={stops - 1} step={1} value={step} aria-label={S.stepLabel} aria-valuetext={valueText}
-          onChange={(e) => onStep(Number(e.target.value))} onFocus={() => onFocus(true)} onBlur={() => onFocus(false)} />
-      </div>
-      <div aria-hidden="true" style={{ position: "relative", height: 18, margin: "0 26px", fontSize: 12.5, fontWeight: 500, color: "var(--xr-muted)" }}>
-        {Array.from({ length: stops }, (_, i) => <span key={i} style={{ position: "absolute", left: at(i), transform: "translateX(-50%)", whiteSpace: "nowrap" }}>{label(i)}</span>)}
-      </div>
-    </>
+      )}
+    </div>
   );
 }
 
@@ -243,7 +192,7 @@ function Callout({ x, open, onPick, compact }: { x: Numbered; open: boolean; onP
   );
 }
 
-/* ---------- A fixed surface: a PDF page or the picture, cut open under the selected box ---------- */
+/* ---------- A fixed surface: a PDF page or the picture ---------- */
 interface Frac { l: number; t: number; r: number; b: number }
 function fracOf(x: Numbered, img: PageImage): Frac | null {
   if (x.loc.s !== "box" || !x.loc.rect) return null;
@@ -257,50 +206,50 @@ function fracOf(x: Numbered, img: PageImage): Frac | null {
   return { l: (x0 - vx0) / w, t: boxTop(x.loc.rect, img.view), r: (x1 - vx0) / w, b: boxBottom(x.loc.rect, img.view) };
 }
 
-function FixedPage({ img, pages, list, eyes, step, seen, onPick }: { img: PageImage; pages: number; list: Numbered[]; eyes: Eyes; step: number; seen: number; onPick: (n: number) => void }) {
-  const here = list.filter((x) => x.loc.s === "box" && x.loc.page === img.page);
-  const marks = here.map((x) => ({ x, fr: fracOf(x, img) }));
-  const tops = marks.map((m) => ({ n: m.x.n, top: m.fr ? m.fr.t : 0 }));
-  const cols = pinColumns(tops);
+/** One side of a fixed surface. The person's side is the page with dashed numbers in the margin; the AI's side is the
+    same page faded, every box outlined and its passage written out next to it. Both are the same size, so they line up. */
+function FixedPage({ img, pages, list, side, step, onPick }: { img: PageImage; pages: number; list: Numbered[]; side: "human" | "ai"; step: number; onPick: (n: number) => void }) {
+  const ai = side === "ai";
+  const marks = list.filter((x) => x.loc.s === "box" && x.loc.page === img.page).map((x) => ({ x, fr: fracOf(x, img) }));
+  const cols = pinColumns(marks.map((m) => ({ n: m.x.n, top: m.fr ? m.fr.t : 0 })));
   const wide = [...cols.values()].some((c) => c > 0);
   const gutter = wide ? 72 : 42;
-  const sel = eyes === "both" ? marks.find((m) => m.x.n === step) : undefined;
-  const cut = sel ? Math.min(1, Math.max(0.02, sel.fr ? sel.fr.b : 0.02)) : 1;
-  const slices: [number, number][] = sel && cut < 1 ? [[0, cut], [cut, 1]] : [[0, 1]];
-  // A mark at the cut belongs to the slice above the gap, so the selected pin always sits beside its gap.
-  const inSlice = (t: number, from: number, to: number, i: number) => (i === 0 ? t >= -1e-6 : t > from + 1e-6) && t <= to + 1e-6;
-  const slice = ([from, to]: [number, number], i: number) => {
-    const h = to - from;
-    return (
-      <div key={i} style={{ position: "relative" }}>
-        <div style={{ position: "relative", overflow: "hidden", aspectRatio: `${img.width} / ${Math.max(1, img.height * h)}` }}>
-          <img src={img.url} alt={i === 0 ? (img.page ? `${S.partLabelPage(img.page)} as a person sees it` : S.imageAlt) : ""} draggable={false}
-            style={{ position: "absolute", left: 0, top: `${(-from / h) * 100}%`, width: "100%", height: `${100 / h}%`, maxWidth: "none", display: "block" }} />
-          {eyes === "both" && marks.map(({ x, fr }) => fr && inSlice(fr.t, from, to, i) && seen >= x.n && (
-            <span key={x.n} aria-hidden="true" className="xr-develop" style={{ position: "absolute", left: `${fr.l * 100}%`, top: `${((fr.t - from) / h) * 100}%`, width: `${Math.max(1, (fr.r - fr.l) * 100)}%`, height: `${Math.max(0.6, ((Math.min(fr.b, to) - fr.t) / h) * 100)}%`, borderRadius: 3, outline: step === x.n ? "2px solid #0B0B0B" : "1px solid #8E8E8E", outlineOffset: 2, pointerEvents: "none" }} />
-          ))}
-        </div>
-        {marks.map(({ x, fr }) => {
-          const t = fr ? fr.t : 0;
-          if (!inSlice(t, from, to, i)) return null;
-          // The pin sits at the box top, as a share of this slice (the wrapper is exactly the slice tall).
-          return <Pin key={x.n} x={x} eyes={eyes} step={step} seen={seen} onPick={onPick}
-            style={{ left: -gutter + 4 + (cols.get(x.n) ?? 0) * 32, top: `calc(${((t - from) / h) * 100}% - 10px)` }} />;
-        })}
-      </div>
-    );
-  };
+  const loose = marks.filter((m) => !m.fr);
   return (
     <div data-xr-page={img.page || undefined} style={{ position: "relative", width: "100%", maxWidth: pages ? 760 : 820, alignSelf: "center", border: "1px solid var(--xr-paper-line)", borderRadius: 6, background: "#FFFFFF", padding: `0 0 0 ${gutter}px`, overflow: "hidden" }}>
-      {pages >= 3 && <span style={{ position: "absolute", top: 8, right: 12, zIndex: 2, fontSize: 12.5, fontWeight: 500, color: "#5C5C5C", background: "rgba(255,255,255,.85)", padding: "0 4px", borderRadius: 4 }}>{S.pageOf(img.page, pages)}</span>}
-      {slices.map((s, i) => (
-        <div key={i}>
-          {i === 1 && sel && <div style={{ padding: "8px 8px 8px 0", background: "#FFFFFF" }}><Callout x={sel.x} open /></div>}
-          {slice(s, i)}
+      {pages >= 3 && <span style={{ position: "absolute", top: 8, right: 12, zIndex: 4, fontSize: 12.5, fontWeight: 500, color: "#5C5C5C", background: "rgba(255,255,255,.85)", padding: "0 4px", borderRadius: 4 }}>{S.pageOf(img.page, pages)}</span>}
+      <div style={{ position: "relative" }}>
+        <div style={{ position: "relative", overflow: "hidden", aspectRatio: `${img.width} / ${Math.max(1, img.height)}` }}>
+          <img src={img.url} alt={ai ? "" : img.page ? `${S.partLabelPage(img.page)} as a person sees it` : S.imageAlt} draggable={false}
+            style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", maxWidth: "none", display: "block" }} />
+          {ai && <div className="xr-fade" aria-hidden="true" />}
+          {ai && marks.map(({ x, fr }) => fr && (
+            <span key={`o${x.n}`} aria-hidden="true" style={{ position: "absolute", left: `${fr.l * 100}%`, top: `${fr.t * 100}%`, width: `${Math.max(1, (fr.r - fr.l) * 100)}%`, height: `${Math.max(0.6, (fr.b - fr.t) * 100)}%`, borderRadius: 3, outline: step === x.n ? "2px solid #0B0B0B" : "1px solid #8E8E8E", outlineOffset: 2, pointerEvents: "none" }} />
+          ))}
+          {ai && marks.map(({ x, fr }) => fr && (
+            // The passage sits under its box, or above it near the bottom of the page.
+            <Note key={`n${x.n}`} x={x} sel={step === x.n} onPick={onPick}
+              style={fr.b < 0.8 ? { left: `${Math.min(fr.l, 0.5) * 100}%`, top: `calc(${fr.b * 100}% + 6px)` } : { left: `${Math.min(fr.l, 0.5) * 100}%`, bottom: `calc(${(1 - fr.t) * 100}% + 6px)` }} />
+          ))}
+          {ai && loose.length > 0 && <div style={{ position: "absolute", left: 8, right: 8, top: 8, display: "grid", justifyItems: "start", gap: 4 }}>{loose.map(({ x }) => <Note key={x.n} x={x} sel={step === x.n} onPick={onPick} />)}</div>}
         </div>
-      ))}
-      {sel && slices.length === 1 && <div style={{ padding: "8px 8px 8px 0" }}><Callout x={sel.x} open /></div>}
+        {marks.map(({ x, fr }) => (
+          <Pin key={x.n} x={x} eyes={ai ? "both" : "human"} step={step} seen={ai ? Number.MAX_SAFE_INTEGER : 0} onPick={onPick}
+            style={{ left: -gutter + 4 + (cols.get(x.n) ?? 0) * 32, top: `calc(${(fr ? fr.t : 0) * 100}% - 10px)` }} />
+        ))}
+      </div>
     </div>
+  );
+}
+
+/** A passage written out on the AI's side of a page or picture. */
+function Note({ x, sel, onPick, style }: { x: Numbered; sel: boolean; onPick: (n: number) => void; style?: CSSProperties }) {
+  return (
+    <button type="button" data-xr-n={x.n} aria-label={S.pinLabel(x.n, x.title)} aria-pressed={sel} onClick={() => onPick(x.n)}
+      className={`xr-note ${sel ? "xr-note-sel" : ""}`} style={style ? { position: "absolute", ...style } : undefined}>
+      <span className={`xr-chip xr-f-${x.look}`}>{x.n} · {x.title}</span>
+      <span className={`xr-u-${x.look}`}>{clip(passage(x), 220)}</span>
+    </button>
   );
 }
 
@@ -389,40 +338,6 @@ function SlideRow({ a, list, step, onPick }: { a: Analysis; list: Numbered[]; st
             {i + 1}{p.visibleToPerson ? "" : ` · ${S.hiddenSlide}`}
           </button>
         );
-      })}
-    </div>
-  );
-}
-
-/* ---------- AI eyes: the text in reading order, every finding lit ---------- */
-function Stream({ a, list, onPick }: { a: Analysis; list: Numbered[]; onPick: (n: number) => void }) {
-  const byId = new Map(list.map((x) => [x.f.id, x]));
-  const spanned = new Set(a.spans.flatMap((s) => s.findingIds));
-  const loose = list.filter((x) => !spanned.has(x.f.id));
-  const chip = (x: Numbered) => <button type="button" onClick={() => onPick(x.n)} aria-label={S.chipShow(x.n, x.title)} className={`xr-chip xr-f-${x.look}`} style={{ margin: "0 6px 0 0", verticalAlign: "baseline", fontFamily: "var(--font-sans)" }}>{x.n} · {x.title}</button>;
-  return (
-    <div className="xr-mono" style={{ width: "100%", maxWidth: 760, borderRadius: 6, border: "1px solid #0B0B0B", background: "#0B0B0B", padding: "clamp(16px, 4vw, 28px)", display: "flex", flexDirection: "column", gap: 12, fontSize: 13.5, lineHeight: 1.6, overflowWrap: "anywhere", color: "#A8A8A8", maxHeight: "85vh", overflowY: "auto" }}>
-      <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 600, letterSpacing: ".08em", color: "#FFFFFF" }}>{S.streamTitle}<span style={{ display: "block", color: "#A8A8A8", fontWeight: 500, letterSpacing: 0 }}>{S.streamNote}</span></div>
-      {loose.map((x) => <p key={x.n} style={{ margin: 0 }}>{chip(x)}<span className={`xr-u-${x.look}`} style={{ color: "#FFFFFF" }}>{clip(passage(x), 600)}</span></p>)}
-      {a.document.parts.map((part) => {
-        if (!part.text.trim()) return null;
-        const spans = a.spans.filter((s) => s.partId === part.id);
-        const cuts = new Set([0, part.text.length]);
-        for (const s of spans) { cuts.add(Math.max(0, s.start)); cuts.add(Math.min(part.text.length, s.end)); }
-        const edges = [...cuts].sort((x, y) => x - y);
-        const shown = new Set<number>();
-        const nodes: ReactNode[] = [];
-        for (let i = 0; i + 1 < edges.length; i++) {
-          const [s0, e0] = [edges[i], edges[i + 1]];
-          const raw = part.text.slice(s0, e0);
-          const ids = spans.filter((sp) => sp.start <= s0 && sp.end >= e0).flatMap((sp) => sp.findingIds);
-          const x = ids.length ? byId.get(ids[ids.length - 1]) : undefined;
-          if (!x) { nodes.push(<span key={i}>{escapeInvisible(raw)}</span>); continue; }
-          const first = !shown.has(x.n); shown.add(x.n);
-          const text = x.f.kind === "invisible-chars" && x.f.decoded ? (first ? `«${x.f.decoded}»` : "") : escapeInvisible(raw);
-          nodes.push(<span key={i}>{first && chip(x)}<span className={`xr-u-${x.look}`} style={{ color: "#FFFFFF" }}>{text}</span></span>);
-        }
-        return <p key={part.id} style={{ margin: 0, whiteSpace: "pre-wrap" }}>{a.document.parts.length > 1 && <span style={{ display: "block", fontFamily: "var(--font-sans)", fontSize: 12, letterSpacing: ".06em", color: "#8E8E8E", textTransform: "uppercase" }}>{part.label}</span>}{nodes}</p>;
       })}
     </div>
   );

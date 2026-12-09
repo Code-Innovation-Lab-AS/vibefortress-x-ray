@@ -28,6 +28,7 @@ import { CleanCopy, type Source } from "./CleanCopy";
 import { exampleBytes, EXAMPLES, type ExampleId } from "./examples-data";
 import { Blocked, Checked, Cta, Engine, type EngineState, FileBar, Headline, NetSection, Password, PhoneWarn, Refused, Working } from "./Sections";
 import { Viewer } from "./Viewer";
+import { showsComparison } from "./compare";
 import { PdfLocked, checkPdf, openPdf, startPdfWorker, type PageImage } from "./pdfDriver";
 import { RunGate } from "./runGate";
 import type { Human } from "./HumanViews";
@@ -518,11 +519,16 @@ export default function XRayApp({ onReady, counter, hero, onMode }: { onReady?: 
         <FileBar a={p.a} view={view} onAgain={again} fetchedFrom={fetched} />
         <Headline ref={verdictRef} a={p.a} headline={v.headline} notice={p.notice} nothing={v.nothingFound && p.a.document.opened !== "failed"} checks={p.a.checks} gap={gap} />
         <Blocked view={view} />
-        {p.a.document.opened !== "failed" && (
+        {p.a.document.opened !== "failed" && (showsComparison(p.a.findings) ? (
           <section aria-label="Compare the two views" style={{ background: "var(--xr-card)", borderRadius: 28, padding: "clamp(18px, 3vw, 40px)" }}>
             <Viewer key={`${p.t}:${p.a.document.sha256}`} a={p.a} human={p.human} />
           </section>
-        )}
+        ) : p.a.document.parts.some((part) => part.text.trim()) && (
+          // Nothing the AI reads that a person does not see: both sides would be the same, so say so instead of comparing.
+          <SameView partial={v.headline === S.headlineNothingPartial} more={p.a.findings.length > 0}>
+            {p.a.findings.length > 0 && <Viewer key={`${p.t}:${p.a.document.sha256}`} a={p.a} human={p.human} page={false} />}
+          </SameView>
+        ))}
         {p.source && client.current && <CleanCopy key={p.a.document.sha256 + p.a.document.name} a={p.a} source={p.source} client={client.current} />}
         {p.a.checks.length > 0 && <Checked a={p.a} deeper={deeper} />}
         <NetSection view={view} offline={offline} />
@@ -562,5 +568,27 @@ export function PreviewColumn({ preview }: { preview: { a: Analysis; human: Huma
       {preview ? <Viewer a={preview.a} human={preview.human} rail={false} bar={false} />
         : <div style={{ minHeight: 420, borderRadius: 20, background: "var(--xr-canvas)", display: "grid", placeItems: "center", padding: 20, color: "var(--xr-muted)", textAlign: "center" }}><p style={{ margin: 0 }}>{S.previewLoading}</p></div>}
     </div>
+  );
+}
+
+/** In place of the slider when a person and an AI read the same text. Anything else found (scripts, metadata) is listed under it. */
+function SameView({ partial, more, children }: { partial: boolean; more: boolean; children?: ReactNode }) {
+  return (
+    <section aria-labelledby="xr-same" style={{ background: "var(--xr-card)", borderRadius: 28, padding: "clamp(18px, 3vw, 40px)", display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" style={{ flex: "none" }}>
+          <circle cx="24" cy="24" r="23" fill="var(--xr-soft)" />
+          <path d="M9 24s5.5-8.5 15-8.5S39 24 39 24s-5.5 8.5-15 8.5S9 24 9 24z" fill="none" stroke="var(--xr-ink)" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M18.5 24.5l3.8 3.8 7.2-7.6" fill="none" stroke="var(--xr-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
+          <h2 id="xr-same" style={{ margin: 0, fontSize: "clamp(22px, 2.6vw, 30px)", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{S.sameTitle}</h2>
+          <p style={{ margin: 0, fontSize: 16, color: "var(--xr-muted)", maxWidth: 680 }}>{S.sameBody}</p>
+          {partial && <p style={{ margin: 0, fontSize: 16, color: "var(--xr-muted)" }}>{S.samePartial}</p>}
+          {more && <p style={{ margin: 0, fontSize: 16, color: "var(--xr-muted)" }}>{S.sameMore}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
   );
 }

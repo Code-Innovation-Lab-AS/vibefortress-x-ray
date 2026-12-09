@@ -12,8 +12,11 @@ export type Human =
   | { kind: "office"; view: OfficeView }
   | { kind: "html"; html: string; markdown: boolean };
 
-export function DocxHuman({ bytes }: { bytes: ArrayBuffer }) {
+/** onRendered: called with the drawing once it is done (the AI side of the slider marks what Word hides in it). */
+export function DocxHuman({ bytes, onRendered }: { bytes: ArrayBuffer; onRendered?: (el: HTMLElement) => void }) {
   const host = useRef<HTMLDivElement>(null);
+  const done = useRef(onRendered);
+  done.current = onRendered;
   useEffect(() => {
     let live = true;
     const el = host.current;
@@ -24,7 +27,8 @@ export function DocxHuman({ bytes }: { bytes: ArrayBuffer }) {
       // docx-preview hides w:vanish runs itself (display:none, checked in its source); comments and changes are off, so the
       // page shows what Word shows by default. It reads images and fonts from the file only, as blob URLs; pictures that
       // would load from elsewhere show as a grey placeholder (displayCopy, D-730).
-      return renderAsync(copy.bytes, el, undefined, { inWrapper: false, ignoreLastRenderedPageBreak: true, renderComments: false, renderChanges: false, renderAltChunks: false, useBase64URL: false, experimental: false, breakPages: true });
+      return renderAsync(copy.bytes, el, undefined, { inWrapper: false, ignoreLastRenderedPageBreak: true, renderComments: false, renderChanges: false, renderAltChunks: false, useBase64URL: false, experimental: false, breakPages: true })
+        .then(() => { if (live) done.current?.(el); });
     }).catch(() => { if (live && el) el.textContent = S.failedRead; });
     return () => { live = false; };
   }, [bytes]);
