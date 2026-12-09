@@ -988,5 +988,108 @@
         "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
       }
     ]
+  },
+  "ocr": {
+    "version": "7.0.0",
+    "licence": "Apache-2.0",
+    "files": [
+      {
+        "path": "tesseract-core-simd-lstm.js",
+        "bytes": 89271,
+        "sha256": "e48e2f02ddae3716c8dd24bf41cd290d4efa96892d689cdc4013c2545d63f469",
+        "from": "npm:tesseract.js-core/tesseract-core-simd-lstm.js"
+      },
+      {
+        "path": "tesseract-core-simd-lstm.wasm",
+        "bytes": 2857601,
+        "sha256": "34e8d50cac216427d86bf397d610fdd9f49492539bbcdfbfccc4eda20c810bea",
+        "from": "npm:tesseract.js-core/tesseract-core-simd-lstm.wasm"
+      },
+      {
+        "path": "tesseract-core-lstm.js",
+        "bytes": 89261,
+        "sha256": "6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85",
+        "from": "npm:tesseract.js-core/tesseract-core-lstm.js"
+      },
+      {
+        "path": "tesseract-core-lstm.wasm",
+        "bytes": 2855361,
+        "sha256": "66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3",
+        "from": "npm:tesseract.js-core/tesseract-core-lstm.wasm"
+      },
+      {
+        "path": "LICENSE.txt",
+        "bytes": 11358,
+        "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+        "from": "npm:tesseract.js-core/LICENSE"
+      },
+      {
+        "path": "eng.traineddata.gz",
+        "bytes": 2952873,
+        "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+        "from": "npm:@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz"
+      }
+    ]
+  },
+  "model": {
+    "version": "a599dc7ab255",
+    "source": "marklkelly/bert-tiny-injection-detector@a599dc7ab2552bca0d097e2b4afa7cb584638da4",
+    "licence": "Apache-2.0",
+    "files": [
+      {
+        "path": "model.int8.onnx",
+        "bytes": 4475735,
+        "sha256": "cdaba3d661f0568e46ab1c3b0dd9b789735757361bf3915758e832fe2abd1b0f",
+        "from": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/onnx/opset11/model.int8.onnx"
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 711396,
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "from": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/tokenizer.json"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 1271,
+        "sha256": "39d03f22d4d5c1f83e7ce58553759ced24103fc33f478d3accebed0fc874f601",
+        "from": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/tokenizer_config.json"
+      },
+      {
+        "path": "MODEL_CARD.md",
+        "bytes": 18685,
+        "sha256": "6bc50f28aa20bc5f7e51b4358a5c98d17e666179e32752c9310d52735152fb96",
+        "from": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/README.md"
+      },
+      {
+        "path": "MODEL_LICENSE.txt",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "from": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/LICENSE"
+      },
+      {
+        "path": "MODEL_NOTICE.txt",
+        "bytes": 1360,
+        "sha256": "58356d018bf836fc225d38c43aa8ffcee36cf980ced4156382765bf14c4b53de",
+        "from": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/NOTICE"
+      },
+      {
+        "path": "ort-wasm-simd-threaded.mjs",
+        "bytes": 24738,
+        "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+        "from": "npm:onnxruntime-web/dist/ort-wasm-simd-threaded.mjs"
+      },
+      {
+        "path": "ort-wasm-simd-threaded.wasm",
+        "bytes": 14848852,
+        "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+        "from": "npm:onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
+      },
+      {
+        "path": "LICENSE-onnxruntime.txt",
+        "bytes": 1073,
+        "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+        "from": "npm:onnxruntime-web@1.31.1 (MIT, header of dist/ort.wasm.min.mjs)"
+      }
+    ]
   }
 }

@@ -1,10 +1,5 @@
 /* X-ray's own styles: highlights carry a pattern and a label, never colour alone (FR-006, D-719). Colours come from the
    site's tokens (--ink, --bg, --line ...), so light and dark both work. */
-.xr-mark { cursor: pointer; border-radius: 3px; text-decoration-thickness: 2px; text-underline-offset: 3px; padding: 0 1px; }
-.xr-mark-instruction { background: color-mix(in oklab, #e5484d 18%, transparent); text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: #e5484d; }
-.xr-mark-hidden { background: color-mix(in oklab, #f5a524 22%, transparent); text-decoration-line: underline; text-decoration-style: solid; text-decoration-color: color-mix(in oklab, var(--ink) 70%, transparent); }
-.xr-mark-hard { background: color-mix(in oklab, var(--ink) 8%, transparent); text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--ink); }
-.xr-mark-also { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--ink); }
 .xr-selected { outline: 2px solid var(--ink); outline-offset: 1px; }
 .xr-label { display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 4px; background: var(--ink); color: var(--bg); font-family: var(--font-sans, system-ui, sans-serif); font-size: 11px; line-height: 17px; vertical-align: 1px; text-decoration: none; white-space: nowrap; }
 .xr-box { position: absolute; border: 2px dashed #e5484d; background: color-mix(in oklab, #e5484d 10%, transparent); pointer-events: none; min-height: 6px; }
@@ -13,13 +8,70 @@
 .xr-docx section.docx { margin: 0 auto 12px; box-shadow: 0 0 0 1px #ddd; max-width: 100%; }
 .xr-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong, #ccc); border-top-color: var(--ink); animation: xr-spin 0.8s linear infinite; }
 @keyframes xr-spin { to { transform: rotate(360deg); } }
-/* The slider draws its own track: the site's reset leaves a bare thumb otherwise. */
-.xr-range { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--ink); }
-.xr-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line-strong); }
-.xr-range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line-strong); }
-.xr-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--ink); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--ink); }
-.xr-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--ink); }
-.xr-range:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .xr-spinner { animation: none; } }
+/* The engine download bar (the engine cards in Sections.tsx): the reset leaves a bare box otherwise. */
+.xr-progress { -webkit-appearance: none; appearance: none; width: min(220px, 100%); height: 6px; border: 0; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
+.xr-progress::-webkit-progress-bar { background: var(--line-strong); border-radius: 3px; }
+.xr-progress::-webkit-progress-value { background: var(--ink); border-radius: 3px; }
+.xr-progress::-moz-progress-bar { background: var(--ink); border-radius: 3px; }
 /* Checkboxes in the clean-copy panel: the site's reset removes their native look. */
 input[type="checkbox"].xr-check { -webkit-appearance: checkbox; appearance: auto; accent-color: var(--ink); width: 24px; height: 24px; margin: 0; flex: none; }
+
+/* ---------- 082 redesign: X-ray tokens (D-762). Light values are the design's; the dark set is derived. ---------- */
+.xr {
+  --xr-canvas: #ececec; --xr-card: #ffffff; --xr-soft: #f4f4f4; --xr-ink: #0b0b0b; --xr-on-ink: #ffffff; --xr-muted: #5c5c5c;
+  --xr-faint: #8e8e8e; --xr-line: #e6e6e6; --xr-line-2: #d4d4d4; --xr-line-3: #b4b4b4; --xr-lime: #ebff3d; --xr-lime-ink: #0b0b0b;
+  --xr-green: #d8fbd1; --xr-callout: #0b0b0b; --xr-callout-ink: #ffffff; --xr-callout-muted: #a8a8a8;
+  --xr-red: #ff4747; --xr-orange: #ff7a47; --xr-grey: #b4b4b4; --xr-grey-line: #8e8e8e; --xr-blue: #4a93dd;
+  --xr-t-ins: #c81e1e; --xr-t-hid: #b8470f; --xr-t-hard: #5c5c5c; --xr-t-also: #1f64a8; --xr-focus: #4a93dd;
+  --xr-paper: #ffffff; --xr-paper-ink: #0b0b0b; --xr-paper-muted: #5c5c5c; --xr-paper-line: #0b0b0b;
+  color: var(--xr-ink); font-size: 15px; line-height: 1.45;
+}
+[data-theme="dark"] .xr {
+  --xr-canvas: #0b0b0b; --xr-card: #161615; --xr-soft: #232221; --xr-ink: #f4f4f4; --xr-on-ink: #0b0b0b; --xr-muted: #a8a8a8;
+  --xr-faint: #8e8e8e; --xr-line: #2c2b2a; --xr-line-2: #3a3836; --xr-line-3: #55524f; --xr-green: #1f3a1a;
+  --xr-callout: #000000; --xr-t-ins: #ff8a80; --xr-t-hid: #ffa066; --xr-t-hard: #b4b4b4; --xr-t-also: #8ec1f5;
+  --xr-paper-line: #3a3836;
+}
+.xr a { color: inherit; }
+.xr a:hover { color: var(--xr-muted); }
+.xr-mono { font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace); }
+/* Buttons of the design: primary (lime), secondary (outlined), dark (on the call to action). */
+.xr-btn { min-height: 44px; padding: 0 18px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-size: 15px; white-space: nowrap; border: 1px solid var(--xr-line-2); background: var(--xr-card); color: var(--xr-ink); font-weight: 500; cursor: pointer; }
+.xr-btn:hover { background: var(--xr-soft); color: var(--xr-ink); }
+.xr-btn:disabled { opacity: .55; cursor: default; }
+.xr-btn-lime { border: 0; background: var(--xr-lime); color: var(--xr-lime-ink); font-weight: 600; }
+.xr-btn-lime:hover { background: #dcf02a; color: var(--xr-lime-ink); }
+.xr-card { background: var(--xr-card); border-radius: 28px; }
+.xr-seg { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; font-weight: 500; font-size: 15px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; background: transparent; color: var(--xr-ink); cursor: pointer; }
+.xr-seg[aria-pressed="true"], .xr-seg[aria-selected="true"] { background: var(--xr-ink); color: var(--xr-card); }
+.xr-input { width: 100%; border: 1px solid var(--xr-line-3); border-radius: 14px; background: var(--xr-card); color: var(--xr-ink); padding: 12px 14px; font-size: 14px; }
+.xr-input::placeholder { color: var(--xr-muted); }
+.xr-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--xr-muted); }
+/* Patterns of the four looks (FR-004): wavy, solid, dashed, dotted; the fill colour is only a second cue. */
+.xr-u-ins { text-decoration: underline wavy var(--xr-red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.xr-u-hid { text-decoration: underline solid var(--xr-orange); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.xr-u-hard { text-decoration: underline dashed var(--xr-grey-line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.xr-u-also { text-decoration: underline dotted var(--xr-blue); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.xr-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 0; border-radius: 999px; color: #0b0b0b; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.xr-f-ins { background: var(--xr-red); } .xr-f-hid { background: var(--xr-orange); } .xr-f-hard { background: var(--xr-grey); } .xr-f-also { background: var(--xr-blue); }
+.xr-t-ins { color: var(--xr-t-ins); } .xr-t-hid { color: var(--xr-t-hid); } .xr-t-hard { color: var(--xr-t-hard); } .xr-t-also { color: var(--xr-t-also); }
+/* The scrubber's native range sits invisible over the drawn track, so it stays keyboard and screen reader operable. */
+.xr-scrub { position: absolute; left: -26px; top: 0; width: calc(100% + 52px); height: 44px; margin: 0; opacity: 0; cursor: ew-resize; }
+.xr-scrub-knob { transition: left .35s cubic-bezier(.2,.7,.2,1); }
+.xr-develop { transition: opacity .5s ease, background-color .5s ease, border-color .5s ease; }
+@media (prefers-reduced-motion: reduce) { .xr-scrub-knob, .xr-develop { transition: none; } }
+.xr-page-hold { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.xr-bar-hidden { background: repeating-linear-gradient(135deg, var(--xr-orange) 0 4px, #0b0b0b 4px 6px); }
+.xr-bar-hard { border: 2px dashed var(--xr-muted); background: var(--xr-card); }
+.xr-bar-meta { background: radial-gradient(var(--xr-blue) 1.6px, transparent 1.8px) 0 0 / 6px 6px, var(--xr-card); border: 1px solid var(--xr-blue); }
+.xr-bar-seen { background: var(--xr-ink); }
+.xr-progressbar { height: 6px; border-radius: 999px; background: var(--xr-soft); overflow: hidden; }
+.xr-progressbar > div { height: 100%; background: var(--xr-ink); border-radius: 999px; transition: width .3s ease; }
+.xr-dragging { outline: 3px dashed var(--xr-ink); outline-offset: -10px; }
+.xr-docx-human section.docx { margin: 0 auto 12px; max-width: 100%; }
+/* "Human eyes" and "AI eyes" shorten to "Human" and "AI" when the viewer is narrow (XRayViewer). */
+@container (max-width: 430px) { .xr-eyes-word { display: none; } }
+input[type="radio"].xr-radio { -webkit-appearance: radio; appearance: auto; accent-color: var(--xr-ink); width: 18px; height: 18px; margin: 0; flex: none; }
+/* Pages keep their height inside the scrolling page area of a long file (a flex column with a max height). */
+.xr-page-hold > * { flex: none; }

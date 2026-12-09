@@ -8,7 +8,11 @@ import type { Analysis, CheckRun, Part } from "../core/types";
 import { analyseDocx } from "../formats/docx";
 import { pageFindings, structureFindings } from "../formats/pdf";
 import { analyseText } from "../formats/text";
-import { cleanDocx } from "../clean/ooxml-clean";
+import { analyseMarkup } from "../formats/markup";
+import { analyseImage } from "../formats/image";
+import { analysePptx } from "../formats/pptx";
+import { analyseXlsx } from "../formats/xlsx";
+import { cleanDocx, cleanPptx, cleanXlsx } from "../clean/ooxml-clean";
 import { cleanText } from "../clean/text-clean";
 import type { FromWorker, ToWorker } from "./protocol";
 
@@ -29,14 +33,15 @@ function ranges(pages: number[]): string {
 
 async function handle(m: ToWorker) {
   // Clean copies are asked for after a check, so they never wait behind a newer job and never cancel one.
-  if (m.type === "clean-docx" || m.type === "clean-text") {
+  if (m.type === "clean-docx" || m.type === "clean-office" || m.type === "clean-text") {
     try {
-      if (m.type === "clean-docx") {
-        const r = await cleanDocx(new Uint8Array(m.bytes), m.name);
+      if (m.type === "clean-docx" || m.type === "clean-office") {
+        const input = new Uint8Array(m.bytes);
+        const r = m.type === "clean-docx" ? await cleanDocx(input, m.name) : m.kind === "pptx" ? await cleanPptx(input, m.name) : await cleanXlsx(input, m.name);
         const buf = r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.byteLength) as ArrayBuffer;
         post({ type: "cleaned", job: m.job, bytes: buf, fileName: r.fileName, removed: r.removed }, [buf]);
       } else {
-        const r = cleanText(m.text, m.replaceLookalikes);
+        const r = cleanText(m.text, m.replaceLookalikes, m.cuts ?? []);
         post({ type: "cleaned", job: m.job, text: r.text, removed: r.removed });
       }
     } catch (e) { post({ type: "failed", job: m.job, message: e instanceof Error ? e.message : String(e) }); }
@@ -47,10 +52,16 @@ async function handle(m: ToWorker) {
   current = m.job;
   try {
     if (m.type === "text") post({ type: "result", job: m.job, analysis: analyseText(m.name, m.text, m.bytes, m.sha256) });
+    else if (m.type === "markup") post({ type: "result", job: m.job, analysis: analyseMarkup(m.name, m.text, m.bytes, m.sha256, m.kind) });
     else if (m.type === "docx") {
       const { analysis, visibleText } = await analyseDocx(new Uint8Array(m.bytes), m.name, m.sha256);
       analysis.visibleText = visibleText;
       post({ type: "result", job: m.job, analysis });
+    } else if (m.type === "office") {
+      const bytes = new Uint8Array(m.bytes);
+      post({ type: "result", job: m.job, analysis: m.kind === "pptx" ? await analysePptx(bytes, m.name, m.sha256) : await analyseXlsx(bytes, m.name, m.sha256) });
+    } else if (m.type === "image") {
+      post({ type: "result", job: m.job, analysis: await analyseImage(new Uint8Array(m.bytes), m.name, m.sha256, m.ocr) });
     } else if (m.type === "pdf-page") {
       let st = pdfJobs.get(m.job);
       if (!st) { st = { set: new FindingSet(), parts: [], visible: [], pixelFailures: [] }; pdfJobs.set(m.job, st); }

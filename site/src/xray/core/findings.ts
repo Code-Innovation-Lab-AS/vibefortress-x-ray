@@ -8,7 +8,8 @@ import type { CheckId, Finding, FindingKind, Place, Reason, Span } from "./types
 export class FindingSet {
   readonly findings: Finding[] = [];
   readonly spans: Span[] = [];
-  private n = 0;
+  /** `start`: the number of the last finding already made, when findings are added to a finished check (text recognition). */
+  constructor(private n = 0) {}
   add(f: { kind: FindingKind; check: CheckId; place: Place; reason: Reason; text: string; decoded?: string | null; words?: number; span?: { start: number; end: number } }): Finding {
     const id = `f${++this.n}`;
     const instruction = instructionFor(f.text, f.decoded);

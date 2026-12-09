@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  tesseract.js: false
+  protobufjs: false
+ignoredOptionalDependencies:
+  - "@napi-rs/canvas"

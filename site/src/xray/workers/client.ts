@@ -47,10 +47,33 @@ export class AnalyseClient {
     if (r.type !== "cleaned" || !r.bytes) throw new Error("unexpected answer");
     return { bytes: r.bytes, fileName: r.fileName ?? name, removed: r.removed };
   }
-  async cleanText(text: string, replaceLookalikes: boolean): Promise<{ text: string; removed: { kind: string; count: number }[] }> {
-    const r = await this.request({ type: "clean-text", job: this.newJob(), text, replaceLookalikes });
+  async markup(name: string, text: string, bytes: number, sha256: string, kind: "html" | "markdown"): Promise<Analysis> {
+    const job = this.newJob();
+    const r = await this.request({ type: "markup", job, name, text, bytes, sha256, kind });
+    if (r.type !== "result") throw new Error("unexpected answer");
+    return r.analysis;
+  }
+  async cleanText(text: string, replaceLookalikes: boolean, cuts?: { start: number; end: number; kind: string }[]): Promise<{ text: string; removed: { kind: string; count: number }[] }> {
+    const r = await this.request({ type: "clean-text", job: this.newJob(), text, replaceLookalikes, cuts });
     if (r.type !== "cleaned" || r.text === undefined) throw new Error("unexpected answer");
     return { text: r.text, removed: r.removed };
+  }
+  async image(name: string, bytes: ArrayBuffer, sha256: string, ocr: "skipped" | "pending"): Promise<Analysis> {
+    const job = this.newJob();
+    const r = await this.request({ type: "image", job, name, bytes, sha256, ocr }, [bytes]);
+    if (r.type !== "result") throw new Error("unexpected answer");
+    return r.analysis;
+  }
+  async office(name: string, bytes: ArrayBuffer, sha256: string, kind: "pptx" | "xlsx"): Promise<Analysis> {
+    const job = this.newJob();
+    const r = await this.request({ type: "office", job, name, bytes, sha256, kind }, [bytes]);
+    if (r.type !== "result") throw new Error("unexpected answer");
+    return r.analysis;
+  }
+  async cleanOffice(name: string, bytes: ArrayBuffer, kind: "pptx" | "xlsx"): Promise<{ bytes: ArrayBuffer; fileName: string; removed: { kind: string; count: number }[] }> {
+    const r = await this.request({ type: "clean-office", job: this.newJob(), name, bytes, kind }, [bytes]);
+    if (r.type !== "cleaned" || !r.bytes) throw new Error("unexpected answer");
+    return { bytes: r.bytes, fileName: r.fileName ?? name, removed: r.removed };
   }
   async docx(name: string, bytes: ArrayBuffer, sha256: string): Promise<Analysis> {
     const job = this.newJob();

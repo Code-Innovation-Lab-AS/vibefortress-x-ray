@@ -49,6 +49,20 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
+    // Optional engines the visitor loaded (versioned folders, never precached) move to the new copy, so a new build of
+    // the tool does not download them again; files of the current manifest come fresh with the new copy.
+    const cache = await caches.open(CACHE);
+    const m = await manifest().catch(() => null);
+    for (const k of await caches.keys()) {
+      if (!k.startsWith("xray-") || k === CACHE) continue;
+      const old = await caches.open(k);
+      for (const req of await old.keys()) {
+        const path = new URL(req.url).pathname;
+        if (!path.startsWith(ENGINES) || path.startsWith(ENGINES + "pdfjs/") || m?.files.includes(path) || (await cache.match(req))) continue;
+        const res = await old.match(req);
+        if (res) await cache.put(req, res);
+      }
+    }
     for (const k of await caches.keys()) if (k.startsWith("xray-") && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());

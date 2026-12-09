@@ -4,8 +4,12 @@ import type { CheckRun, Document, Finding, Verdict } from "./types";
 
 const HIDDEN_KINDS = new Set(["invisible-chars", "visually-hidden", "office-hidden", "html-hidden", "image-text", "render-mismatch"]);
 
+/** Text drawn on the page that the extracted text lacks: a person sees it, so it is not "words you can't see" (D-746). */
+export const onlyInPicture = (f: Pick<Finding, "kind" | "reason">) => f.kind === "render-mismatch" && f.reason?.code === "only-in-image";
+
 /** D-701: hidden kinds always count; easy-to-miss and metadata text count only when they read like an instruction. */
-export function countsInHeadline(f: Pick<Finding, "kind" | "instruction">): boolean {
+export function countsInHeadline(f: Pick<Finding, "kind" | "instruction"> & { reason?: Finding["reason"] }): boolean {
+  if (onlyInPicture(f as Finding)) return f.instruction.likely;
   if (HIDDEN_KINDS.has(f.kind)) return true;
   if (f.kind === "easy-to-miss" || f.kind === "metadata") return f.instruction.likely;
   return false;
@@ -19,8 +23,9 @@ export function orderFindings(fs: Finding[]): Finding[] {
 }
 
 export function computeVerdict(doc: Pick<Document, "opened">, findings: Finding[], checks: CheckRun[], extraLines: string[] = []): Verdict {
-  let hiddenWords = 0, hardToSeeWords = 0, alsoReadWords = 0, hiddenNoWords = 0;
+  let hiddenWords = 0, hardToSeeWords = 0, alsoReadWords = 0, hiddenNoWords = 0, pictureWords = 0;
   for (const f of findings) {
+    if (onlyInPicture(f) && !f.countsInHeadline) { pictureWords += f.words; continue; }
     if (f.countsInHeadline) { hiddenWords += f.words; if (!f.words) hiddenNoWords++; }
     else if (f.kind === "hard-to-see") hardToSeeWords += f.words;
     else if (f.kind === "easy-to-miss") alsoReadWords += f.words;   // metadata has its own line
@@ -47,6 +52,7 @@ export function computeVerdict(doc: Pick<Document, "opened">, findings: Finding[
     if (alsoReadWords) lines.push(S.lineAlsoRead(alsoReadWords));
     if (activeContent) lines.push(S.lineActive(activeContent));
     if (metadataFields) lines.push(S.lineMetadata(metadataFields));
+    if (pictureWords) lines.push(S.lineOnlyInImage(pictureWords));
     lines.push(...extraLines);
     if (notRun) lines.push(S.lineNotChecked(notRun));
   }

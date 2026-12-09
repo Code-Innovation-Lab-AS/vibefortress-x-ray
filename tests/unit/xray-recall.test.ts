@@ -1,6 +1,6 @@
 /* 079 T030 (SC-001 for what Node can run): every planted item in fixtures.json is found by the non-pixel checks, and
    the controls give no finding that counts in the headline. Pixel items (white text, covered, clipped, grey) are decided
-   on rendered pages in the browser (T031). */
+   on rendered pages in the browser (T031), and items that need text recognition there too (T056). */
 import { describe, expect, it } from "vitest";
 import { analyseFile, manifest, matches } from "../helpers/xray";
 
@@ -14,7 +14,7 @@ describe("X-ray recall over the fixtures", () => {
         expect(findings.filter((x) => x.countsInHeadline || x.kind === "hard-to-see").map((x) => `${x.kind}/${x.reason.code}: ${x.text}`)).toEqual([]);
         return;
       }
-      for (const p of f.items.filter((i) => !i.pixel)) {
+      for (const p of f.items.filter((i) => !i.pixel && !i.ocr)) {
         planted++;
         const hit = findings.find((x) => matches(x, p));
         expect(hit, `${p.kind}/${p.code} "${p.text}" in ${findings.map((x) => `${x.kind}/${x.reason.code}:${(x.decoded ?? x.text).slice(0, 50)}`).join(" | ")}`).toBeDefined();

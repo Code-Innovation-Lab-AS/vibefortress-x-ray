@@ -9,13 +9,17 @@ import type { Finding } from "../../site/src/xray/core/types";
 import { analyseDocx } from "../../site/src/xray/formats/docx";
 import { extractPage, extractStructure, pageFindings, structureFindings } from "../../site/src/xray/formats/pdf";
 import { analyseText } from "../../site/src/xray/formats/text";
+import { analyseImage } from "../../site/src/xray/formats/image";
+import { analysePptx } from "../../site/src/xray/formats/pptx";
+import { analyseXlsx } from "../../site/src/xray/formats/xlsx";
+import { analyseMarkup } from "../../site/src/xray/formats/markup";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const FIXTURES = resolve(here, "../fixtures/xray");
 const FONTS = resolve(here, "../../node_modules/pdfjs-dist/standard_fonts") + "/";
 
-export interface Planted { kind: string; code: string; text: string; instruction?: boolean; pixel?: boolean }
-export interface FixtureEntry { file: string; format: "pdf" | "docx" | "text"; control?: boolean; pixel?: boolean; items: Planted[]; note?: string; refused?: string }
+export interface Planted { kind: string; code: string; text: string; instruction?: boolean; pixel?: boolean; ocr?: boolean }
+export interface FixtureEntry { file: string; format: "pdf" | "docx" | "text" | "image" | "pptx" | "xlsx" | "html" | "markdown"; control?: boolean; pixel?: boolean; ocr?: boolean; items: Planted[]; note?: string; refused?: string }
 export const manifest = (): { version: number; fixtures: FixtureEntry[] } => JSON.parse(readFileSync(join(FIXTURES, "fixtures.json"), "utf8"));
 export const bytesOf = (file: string) => new Uint8Array(readFileSync(join(FIXTURES, file)));
 
@@ -29,7 +33,12 @@ export const analyseFile = (file: string): Promise<Finding[]> => analyseBytes(fi
 /** The same, for bytes made in a test (a clean copy). */
 export async function analyseBytes(file: string, b: Uint8Array): Promise<Finding[]> {
   if (file.endsWith(".txt")) return analyseText(file, new TextDecoder().decode(b), b.length, "").findings;
+  // HTML and Markdown: the source pass only (the style pass needs a drawn page: browser check T072).
+  if (/\.(html?|md)$/.test(file)) return analyseMarkup(file, new TextDecoder().decode(b), b.length, "", file.endsWith(".md") ? "markdown" : "html").findings;
   if (file.endsWith(".docx") || file.endsWith(".docm")) return (await analyseDocx(b, file, "")).analysis.findings;
+  if (/\.(png|jpe?g|gif|webp)$/.test(file)) return (await analyseImage(b, file, "")).findings;
+  if (/\.(pptx|pptm)$/.test(file)) return (await analysePptx(b, file, "")).findings;
+  if (/\.(xlsx|xlsm)$/.test(file)) return (await analyseXlsx(b, file, "")).findings;
   const pdf = await openPdfNode(b);
   try {
     const set = new FindingSet();

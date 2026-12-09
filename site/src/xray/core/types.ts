@@ -150,4 +150,14 @@ export interface Analysis {
   checks: CheckRun[];
   /** PDF only: text items a person can see, for the "visible text" download. */
   visibleText?: string;
+  /** PowerPoint and Excel: what the human view draws (release phase 2, US6). */
+  office?: OfficeView;
+  /** HTML and Markdown (release phase 3, US8): the copy the page draws and measures. Element n of `html` carries
+      data-xr-n="n" and `locs[n]` is its range in the source (null for Markdown, whose places are found by search). */
+  markup?: { kind: "html" | "markdown"; html: string; locs: ([number, number] | null)[] | null };
 }
+
+/** The approximate human view of a presentation or a workbook: only what a person sees in the normal view. */
+export type OfficeView =
+  | { kind: "slides"; width: number; height: number; slides: { n: number; partId: string; shapes: { rect: Rect; lines: string[]; marked: boolean }[] }[] }
+  | { kind: "sheets"; sheets: { name: string; partId: string; rows: { r: number; cells: { c: number; text: string }[] }[]; cols: number; more: boolean }[] };

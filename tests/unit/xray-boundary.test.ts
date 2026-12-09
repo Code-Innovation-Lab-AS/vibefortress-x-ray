@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../site/src/xray");
-const ALLOWED = ["react", "react-dom", "pdfjs-dist", "pdf-lib", "jszip", "@xmldom/xmldom", "docx-preview"];
+const ALLOWED = ["react", "react-dom", "pdfjs-dist", "pdf-lib", "jszip", "@xmldom/xmldom", "docx-preview", "tesseract.js", "exifr", "onnxruntime-web", "@huggingface/tokenizers",
+  "parse5", "micromark", "micromark-extension-gfm", "dompurify"];
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
 describe("X-ray folder boundary", () => {
@@ -31,6 +32,8 @@ describe("X-ray folder boundary", () => {
           const target = resolve(dirname(f), s);
           // The examples' bytes are inlined from their published copies, which the export carries too (T047).
           if (/\?inline$/.test(s) && relative(ROOT, target.replace(/\?inline$/, "")).startsWith("../../public/tools/x-ray/examples/")) continue;
+          // The engine lock (versions, sizes, licences of the optional engines) is exported with the folder (phase 2).
+          if (relative(ROOT, target) === "../../xray-engines.lock.json") continue;
           expect(relative(ROOT, target).startsWith(".."), `${relative(ROOT, f)} imports ${s}`).toBe(false);
         } else {
           const pkg = s.startsWith("@") ? s.split("/").slice(0, 2).join("/") : s.split("/")[0];

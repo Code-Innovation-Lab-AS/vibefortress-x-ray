@@ -5,10 +5,11 @@
    the guard on inflated bytes (`zipload.ts`). */
 import type JSZip from "jszip";
 import { loadZip } from "./zipload";
+import { officeActive, officeMetadata } from "./office-common";
 import { FindingSet, addUnicodeFindings } from "../core/findings";
 import type { Analysis, CheckRun, Part } from "../core/types";
 import {
-  attr, classifyRun, descendants, hostOf, kid, kids, local, parseXml, readRPr, readRels, readStyles, shdFill, styleChain, styleShd,
+  attr, classifyRun, descendants, kid, kids, local, parseXml, readRPr, readRels, readStyles, shdFill, styleChain, styleShd,
   type El, type RunClass, type RunProps, type Styles,
 } from "../checks/ooxml";
 
@@ -130,8 +131,6 @@ function storyFindings(set: FindingSet, ctx: Ctx, partId: string, path: string, 
 const read = async (zip: JSZip, path: string) => (await zip.file(path)?.async("string")) ?? null;
 const resolveTarget = (target: string) => (target.startsWith("/") ? target.slice(1) : "word/" + target.replace(/^\.\//, ""));
 
-const META_FREE_TEXT = new Set(["title", "subject", "description", "keywords", "category", "contentStatus", "Company", "Manager", "creator", "lastModifiedBy", "HyperlinkBase"]);
-
 export interface DocxParse { analysis: Analysis; visibleText: string }
 
 export async function analyseDocx(bytes: Uint8Array, name: string, sha256: string): Promise<DocxParse> {
@@ -182,47 +181,9 @@ export async function analyseDocx(bytes: Uint8Array, name: string, sha256: strin
     } catch { failed.push(file); }
   }
 
-  // Macros, remote templates, remote images and other outside links, in every part's relationships.
-  const relFiles = Object.keys(zip.files).filter((p) => p.endsWith(".rels"));
-  for (const rf of relFiles) {
-    for (const [, r] of readRels(await read(zip, rf))) {
-      if (!r.external || r.type === "hyperlink") continue;
-      const host = hostOf(r.target);
-      const code = r.type === "attachedTemplate" ? "remote-template" : r.type === "image" ? "remote-image" : "external-link";
-      set.add({ kind: code === "remote-image" ? "external-load" : "active-content", check: "active-content", place: { partId: "body", path: rf }, reason: { code, measured: { host } }, text: r.target, words: 0 });
-    }
-  }
-  for (const p of Object.keys(zip.files)) {
-    if (/(^|\/)vbaProject\.bin$/i.test(p)) set.add({ kind: "active-content", check: "active-content", place: { partId: "body", path: p }, reason: { code: "macros" }, text: p, words: 0 });
-  }
-
-  // Metadata: docProps core, app and custom properties.
-  const metaLines: string[] = [];
-  const metaFindings: { field: string; value: string; path: string }[] = [];
-  for (const path of ["docProps/core.xml", "docProps/app.xml"]) {
-    const xml = await read(zip, path); if (!xml) continue;
-    for (const el of kids(parseXml(xml).documentElement)) {
-      const v = (el.textContent ?? "").trim();
-      if (!v || kids(el).length) continue;
-      metaFindings.push({ field: local(el), value: v, path });
-    }
-  }
-  const custom = await read(zip, "docProps/custom.xml");
-  if (custom) for (const p of kids(parseXml(custom).documentElement, "property")) {
-    const v = (p.textContent ?? "").trim();
-    if (v) metaFindings.push({ field: attr(p, "name") ?? "custom", value: v, path: "docProps/custom.xml" });
-  }
-  if (metaFindings.length) {
-    let text = "";
-    for (const m of metaFindings) {
-      const line = `${m.field}: ${m.value}`;
-      const start = text.length;
-      text += line + "\n";
-      metaLines.push(line);
-      set.add({ kind: "metadata", check: "metadata", place: { partId: "meta", path: m.path }, reason: { code: "metadata-field", measured: { field: m.field } }, text: m.value, words: META_FREE_TEXT.has(m.field) || m.path.endsWith("custom.xml") ? undefined : 0, span: { start: start + m.field.length + 2, end: start + line.length } });
-    }
-    parts.push({ id: "meta", label: "Document properties", visibleToPerson: false, text });
-  }
+  // Macros, remote templates, remote images and other outside links, in every part's relationships; then metadata.
+  await officeActive(zip, set, "body");
+  await officeMetadata(zip, set, parts);
 
   const checks: CheckRun[] = [
     { check: "office-hidden", status: failed.length ? "failed-partly" : "ran", ...(failed.length ? { note: failed.join(", ") } : {}) },

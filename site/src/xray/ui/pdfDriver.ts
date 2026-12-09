@@ -37,7 +37,9 @@ export async function openPdf(bytes: Uint8Array, password?: string): Promise<PDF
   }
 }
 
-export interface PageImage { page: number; url: string; width: number; height: number; view: [number, number, number, number] }
+/** A page as drawn at 2x: the picture for the human view, kept as a Blob too, so text recognition can read it later
+    (the page's policy forbids fetching even a blob: address). */
+export interface PageImage { page: number; url: string; blob: Blob; width: number; height: number; view: [number, number, number, number] }
 
 export async function checkPdf(opts: {
   pdf: PDFDocumentProxy; client: AnalyseClient; name: string; bytes: number; sha256: string;
@@ -71,7 +73,7 @@ export async function checkPdf(opts: {
         const id = ctx.getImageData(0, 0, canvas.width, canvas.height);
         image = { data: id.data, width: id.width, height: id.height };
         const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
-        if (blob) opts.onImage({ page: n, url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height, view: data.view });
+        if (blob) opts.onImage({ page: n, url: URL.createObjectURL(blob), blob, width: canvas.width, height: canvas.height, view: data.view });
       } catch { /* the page could not be drawn: structure checks still run, the pixel check is marked as failed for it */ }
       // One box per item; an item drawn in more than one state was split by extractPage, so each piece is measured alone (T077).
       const boxes = data.items.map((it) => {

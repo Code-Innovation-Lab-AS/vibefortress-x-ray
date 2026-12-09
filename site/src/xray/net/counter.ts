@@ -50,7 +50,7 @@ export class NetCounter {
       const key = `${initiator}|${e.url}|${Math.round(e.at)}`;
       if (this.seen.has(key)) continue;
       this.seen.add(key);
-      this.events.push({ at: e.at, url: clean(e.url), initiator, bytes: e.bytes, fromCache: false, purpose: purposeOf(e.url, this.origin) });
+      this.events.push({ at: e.at, url: clean(e.url), initiator, bytes: e.bytes, fromCache: e.delivery === "cache-storage", purpose: purposeOf(e.url, this.origin) });
     }
   }
   addServiceWorker(records: SwRecord[]) { this.sw.push(...records.map((r) => ({ ...r, url: clean(r.url) }))); }
@@ -67,6 +67,7 @@ export class NetCounter {
     if (start === null) return { started: false, network: 0, carried: 0, fromDevice: [], listed: [], blocked: [] };
     const used = new Set<SwRecord>();
     const after = this.events.filter((e) => e.at >= start && !this.blockedUrls.has(e.url)).map((e) => {
+      if (e.fromCache) return e;   // the browser itself says the offline copy answered
       const hit = this.sw.find((r) => !used.has(r) && r.url === e.url && r.fromCache && Math.abs(r.at - e.at) < 30_000);
       if (hit) used.add(hit);
       return hit ? { ...e, fromCache: true } : e;

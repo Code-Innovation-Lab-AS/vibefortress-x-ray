@@ -41,6 +41,15 @@ describe("X-ray network counter", () => {
     expect(v.fromDevice[0].fromCache).toBe(true);
   });
 
+  it("an entry the browser marks as delivered from cache storage is from this device (phase 2)", () => {
+    const c = new NetCounter(O);
+    c.begin(100);
+    c.addEntries("page", [{ ...e(`${O}/assets/ocrDriver-abc.js`, 200), delivery: "cache-storage" }, e(`${O}/assets/late-xyz.js`, 210)]);
+    const v = c.view();
+    expect(v.fromDevice.map((x) => x.url)).toEqual([`${O}/assets/ocrDriver-abc.js`]);
+    expect(v.listed.map((x) => x.url)).toEqual([`${O}/assets/late-xyz.js`]);
+  });
+
   it("counts blocked attempts by host, apart from requests", () => {
     const c = new NetCounter(O);
     c.addBlocked("https://tracker.example/early.png", 50);   // before the start: not ours to report
