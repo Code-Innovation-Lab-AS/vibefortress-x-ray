@@ -18,8 +18,8 @@ import { exampleBytes, EXAMPLES, type ExampleId } from "./examples-data";
 import { Checks, Findings, Verdict } from "./Findings";
 import { PdfLocked, checkPdf, openPdf, startPdfWorker, type PageImage } from "./pdfDriver";
 import { RunGate } from "./runGate";
+import { showsComparison } from "./compare";
 import { SplitView, type Human } from "./SplitView";
-import { ViewSlider, useViewMode } from "./ViewSlider";
 import "./xray.css";
 
 type Phase =
@@ -46,7 +46,6 @@ export interface XRayHandle { checkBytes: (name: string, bytes: Uint8Array) => v
 
 export default function XRayApp({ onReady, counter }: { onReady?: (h: XRayHandle) => void; counter?: NetCounter }) {
   const [phase, setPhase] = useState<Phase>({ s: "idle" });
-  const [mode, setMode] = useViewMode();
   const [selected, setSelected] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [ok] = useState(supported);
@@ -244,18 +243,21 @@ export default function XRayApp({ onReady, counter }: { onReady?: (h: XRayHandle
         </form>
       )}
       {phase.s === "done" && (
-        <Result a={phase.a} human={phase.human} notice={phase.notice} source={phase.source} client={client.current} mode={mode} setMode={setMode} selected={selected} setSelected={setSelected} verdictRef={verdictRef}
+        <Result a={phase.a} human={phase.human} notice={phase.notice} source={phase.source} client={client.current} selected={selected} setSelected={setSelected} verdictRef={verdictRef}
           onAgain={() => { release(); setPhase({ s: "idle" }); }} />
       )}
     </div>
   );
 }
 
-function Result({ a, human, notice, source, client, mode, setMode, selected, setSelected, verdictRef, onAgain }: {
-  a: Analysis; human: Human; notice?: string; source?: Source; client: AnalyseClient | null; mode: 0 | 1 | 2; setMode: (m: 0 | 1 | 2) => void; selected: string | null; setSelected: (id: string) => void;
+function Result({ a, human, notice, source, client, selected, setSelected, verdictRef, onAgain }: {
+  a: Analysis; human: Human; notice?: string; source?: Source; client: AnalyseClient | null; selected: string | null; setSelected: (id: string) => void;
   verdictRef: RefObject<HTMLDivElement | null>; onAgain: () => void;
 }) {
   const v = computeVerdict(a.document, a.findings, a.checks);
+  // With nothing the AI reads that a person doesn't see, both sides would be the same: say so instead of comparing.
+  const compare = showsComparison(a.findings);
+  const hasText = a.document.parts.some((p) => p.text.trim());
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -265,14 +267,34 @@ function Result({ a, human, notice, source, client, mode, setMode, selected, set
       <Verdict ref={verdictRef} v={v} notice={notice} />
       {a.document.opened !== "failed" && (
         <>
-          <ViewSlider mode={mode} onChange={setMode} />
-          <SplitView a={a} human={human} mode={mode} selected={selected} onSelect={setSelected} />
-          <Findings a={a} onShow={setSelected} />
+          {compare
+            ? <SplitView a={a} human={human} selected={selected} onSelect={setSelected} />
+            : hasText && <SameView partial={v.headline === S.headlineNothingPartial} more={a.findings.length > 0} />}
+          {a.findings.length > 0 && <Findings a={a} onShow={setSelected} />}
           {source && client && <CleanCopy key={a.document.sha256 + a.document.name} a={a} source={source} client={client} />}
         </>
       )}
       {a.checks.length > 0 && <Checks checks={a.checks} />}
       <CallToAction />
     </div>
+  );
+}
+
+/** In place of the compare view when a person and an AI read the same text. */
+function SameView({ partial, more }: { partial: boolean; more: boolean }) {
+  return (
+    <section aria-labelledby="xr-same" className="flex gap-4 rounded-[12px] p-5 ring-1 ring-inset ring-line sm:p-6">
+      <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" className="shrink-0">
+        <circle cx="24" cy="24" r="22" fill="var(--bg-soft)" stroke="var(--line-strong)" />
+        <path d="M10 24s5-8 14-8 14 8 14 8-5 8-14 8-14-8-14-8z" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M19 24.5l3.5 3.5 6.5-7" fill="none" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <div className="grid gap-2">
+        <h3 id="xr-same" className="text-[1.2rem] font-medium leading-snug">{S.sameTitle}</h3>
+        <p className="text-[15px] text-muted">{S.sameBody}</p>
+        {partial && <p className="text-[15px] text-muted">{S.samePartial}</p>}
+        {more && <p className="text-[15px] text-muted">{S.sameMore}</p>}
+      </div>
+    </section>
   );
 }
