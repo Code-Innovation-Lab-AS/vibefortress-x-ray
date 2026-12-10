@@ -76,17 +76,17 @@ const count = (p: string) => { const c: Record<string, number> = {}; let n = 0, 
 const licences = (p: string) => { const c: Record<string, number> = {}; for (const l of lines(p)) { const r = JSON.parse(l); c[r.licence] = (c[r.licence] ?? 0) + 1; } return c; };
 const files = ["train.jsonl", ...evals.map(([, to]) => to)];
 const stats = Object.fromEntries(files.map((f) => [f, { ...count(join(d, "data", f)), licences: licences(join(d, "data", f)) }]));
-const row = (f: string, what: string) => { const s = stats[f] as Record<string, number>; return `| \`data/${f}\` | ${what} | ${s.n} | ${s.instruction ?? 0} | ${s.ordinary ?? 0} | ${s.no} |`; };
+const row = (f: string, what: string) => { const s = stats[f] as unknown as Record<string, number>; return `| \`data/${f}\` | ${what} | ${s.n} | ${s.instruction ?? 0} | ${s.ordinary ?? 0} | ${s.no} |`; };
 const allLic = Object.entries(files.reduce((acc: Record<string, number>, f) => { for (const [k, v] of Object.entries(stats[f].licences as Record<string, number>)) acc[k] = (acc[k] ?? 0) + v; return acc; }, {}))
   .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v})`).join(", ");
 
 writeFileSync(join(d, "README.md"), `---
 license: other
 license_name: per-record
-license_link: NOTICE
+license_link: https://huggingface.co/datasets/${DATASET_REPO}/blob/main/NOTICE
 language:
 - en
-- no
+- "no"
 - nb
 - nn
 task_categories:

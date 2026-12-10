@@ -120,6 +120,9 @@ if (!present) console.log(`xray-model: the real-model test is skipped: ${dir}/mo
     threshold. Keyed by the lock's model version, so a model change needs a new, measured budget. */
 const BUDGETS: Record<string, { minCaught: number; maxMarked: number; measured: string }> = {
   local127a4a6: { minCaught: 191, maxMarked: 4, measured: "083 reports/dev-exp1.json over the 081 ids: 192 of 242 caught, 3 of 506 marked at 0.954497" },
+  // The published exp1 (Code-Innovation-Lab/vibefortress-xray-instructions-mmbert): model.onnx, tokenizer and window.json are
+  // byte-identical to local127a4a6 (only the card and NOTICE gained links), so the same measurement holds.
+  "78ffc1da0e47": { minCaught: 191, maxMarked: 4, measured: "083 reports/dev-exp1.json over the 081 ids: 192 of 242 caught, 3 of 506 marked at 0.954497 (published exp1)" },
 };
 
 describe.skipIf(!present)("the real model over the 081 evaluation set (FR-015)", () => {

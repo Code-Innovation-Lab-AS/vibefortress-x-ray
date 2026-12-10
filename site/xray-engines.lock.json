@@ -1032,52 +1032,52 @@
     ]
   },
   "model": {
-    "version": "local127a4a6",
+    "version": "78ffc1da0e47",
     "name": "vibefortress-xray-instructions-mmbert (experimental)",
-    "source": "vibefortress/xray-instructions-mmbert-experimental@local127a4a67c11eb0a70",
+    "source": "Code-Innovation-Lab/vibefortress-xray-instructions-mmbert@78ffc1da0e47b0862a5b4846cfd68193a1596b5a",
     "licence": "Apache-2.0",
     "files": [
       {
         "path": "model.onnx",
         "bytes": 59422754,
         "sha256": "127a4a67c11eb0a7064640c41dc4be53e693c2109b4978f903f2f931d2f8300b",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/model.onnx"
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/model.onnx"
       },
       {
         "path": "tokenizer.json",
         "bytes": 2773865,
         "sha256": "dae216eff2760904ae8d7346c913822e0740cf178adc4870c2cc9c9148ca7538",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/tokenizer.json"
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/tokenizer.json"
       },
       {
         "path": "tokenizer_config.json",
         "bytes": 40902,
         "sha256": "815aeff6d6a703d1b7be037121e08b66da985925e5a3315a5f37f3101a483837",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/tokenizer_config.json"
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/tokenizer_config.json"
       },
       {
         "path": "window.json",
         "bytes": 91,
         "sha256": "63b480ab10472657a01b5b304d7cb9df02f45f261565aff84ac3298aefb4b77f",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/window.json"
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/window.json"
       },
       {
         "path": "MODEL_CARD.md",
-        "bytes": 3794,
-        "sha256": "0eab7121278f706d9d0e8a88ed224bd99d77a1934ed75f863f997fece9be9aa6",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/README.md"
+        "bytes": 4573,
+        "sha256": "bae0d9691940c2d8871aa3721881a451d607be232f7cc3604c1851285200ffd0",
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/README.md"
       },
       {
         "path": "MODEL_LICENSE.txt",
         "bytes": 11343,
         "sha256": "c29558721e46f65aabb0d0f3ac47df5cc8651f050877a4f96818f9ff4fdea32f",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/LICENSE"
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/LICENSE"
       },
       {
         "path": "MODEL_NOTICE.txt",
-        "bytes": 3325,
-        "sha256": "a6d20232d5f402b173c7f8f2e94639d13b4b93590ef90e1b90ac5c6acf39e8ad",
-        "from": "https://huggingface.co/vibefortress/xray-instructions-mmbert-experimental/resolve/local127a4a67c11eb0a70/NOTICE"
+        "bytes": 3380,
+        "sha256": "c776a4b26d5459b8fe0da1302ed5ec450b6a0e6bc6083796a9ceb819ed0bcee8",
+        "from": "https://huggingface.co/Code-Innovation-Lab/vibefortress-xray-instructions-mmbert/resolve/78ffc1da0e47b0862a5b4846cfd68193a1596b5a/NOTICE"
       },
       {
         "path": "ort-wasm-simd-threaded.mjs",

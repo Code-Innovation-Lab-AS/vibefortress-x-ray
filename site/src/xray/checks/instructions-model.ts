@@ -138,8 +138,10 @@ export function poolSmoothmax(probs: readonly number[]): number {
 
 /* 083 (D-772, D-777, contracts/page-model.md): the experimental mmBERT model's settings travel with it in `window.json`
    (one of its pinned engine files): window length, pooling and the threshold fixed on the development set. */
-/** D-772: whether the default build offers the experimental model (opt-in, click to load). Set from the 083 decision. */
-export const MODEL_IN_DEFAULT_BUILD = false;
+/** D-772: whether the default build offers the experimental model (opt-in, click to load). 083 decided "behind-switch"
+    (compression parity failed); the owner chose on 2026-12-10 to offer it anyway, labelled Experimental, after publishing
+    it as Code-Innovation-Lab/vibefortress-xray-instructions-mmbert. XRAY_MODEL=off builds the tool without it. */
+export const MODEL_IN_DEFAULT_BUILD = true;
 
 export interface ModelSettings { window: number; pool: "max" | "smooth"; threshold: number; ids: { pad: number; cls: number; sep: number } }
 
