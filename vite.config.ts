@@ -11,6 +11,8 @@ const ENTITIES = createRequire(createRequire(import.meta.url).resolve("micromark
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   publicDir: "site/public",
+  // XRAY_MODEL=on offers the experimental instruction model, XRAY_MODEL=off removes it (D-750, D-772).
+  envPrefix: ["VITE_", "XRAY_SOURCE_URL", "XRAY_MODEL"],
   assetsInclude: ["**/*.docx"],   // the examples are inlined into the tool as data URLs
   // ONNX Runtime without its glue inlined: the glue and the .wasm come from the engine folder after a click (D-749).
   resolve: { alias: [
