@@ -12,7 +12,7 @@ import { MIME, imageSize, overPixelLimit } from "../formats/image";
 import { extendAnalysis, imageTextFindings, pageCompareFindings } from "../checks/ocr-findings";
 import type { CheckRun, Rect } from "../core/types";
 import { MODEL_ENGINE, MODEL_OFFERED, OCR_ENGINE } from "../core/engines";
-import { applyModelScores, modelPassages } from "../checks/instructions-model";
+import { applyModelScores, MODEL_MAX_PASSAGES, modelPassageCount, modelPassages } from "../checks/instructions-model";
 
 import type { OcrEngine } from "./ocrDriver";
 import type { ModelEngine } from "./modelDriver";
@@ -185,7 +185,7 @@ export default function XRayApp({ onReady, counter, hero, onMode }: { onReady?: 
     setPhase((p) => (p.s === "done" && p.t === t ? { ...p, scoring: passages.length } : p));
     try {
       const results = await engine.score(passages);
-      setPhase((p) => (p.s === "done" && p.t === t ? { ...p, scoring: undefined, a: applyModelScores(p.a, results, MODEL_ENGINE.name) } : p));
+      setPhase((p) => (p.s === "done" && p.t === t ? { ...p, scoring: undefined, a: applyModelScores(p.a, results, MODEL_ENGINE.name, engine.threshold) } : p));
     } catch {
       setPhase((p) => (p.s === "done" && p.t === t ? { ...p, scoring: undefined, a: { ...p.a, checks: [...p.a.checks.filter((c) => c.check !== "instructions-model"), { check: "instructions-model", status: "failed-partly", note: S.modelFailed }] } } : p));
     }
@@ -505,7 +505,8 @@ export default function XRayApp({ onReady, counter, hero, onMode }: { onReady?: 
     const modelOn = MODEL_OFFERED && p.a.document.opened !== "failed" && (modelState.s !== "ready" ? modelPassages(p.a).length > 0 : true);
     const deeper = [
       ocrOn && <Engine key="ocr" engine={OCR_ENGINE} title={S.engineOcrName} what={S.engineOcrWhat} action={S.engineLoadOcr} state={ocrState} onLoad={() => void loadOcr()} view={view} busy={ocrBusy} />,
-      modelOn && <Engine key="model" engine={MODEL_ENGINE} title={S.engineModelName} what={S.engineModelWhat} extra={S.engineModelExtra} action={S.engineLoadModel} state={modelState} onLoad={() => void loadModel()} view={view}
+      modelOn && <Engine key="model" engine={MODEL_ENGINE} title={S.engineModelName} badge={S.engineExperimental} what={S.engineModelWhat} extra={S.engineModelExtra} disclaimer={S.engineModelDisclaimer} action={S.engineLoadModel} state={modelState} onLoad={() => void loadModel()} view={view}
+        ready={<p className="xr-disclaimer" style={{ margin: 0, fontSize: 14.5 }}>{S.modelLoaded}{modelPassageCount(p.a) > MODEL_MAX_PASSAGES ? ` ${S.modelCapped(MODEL_MAX_PASSAGES)}` : ""}</p>}
         busy={p.scoring ? <div role="status" style={{ display: "flex", alignItems: "center", gap: 10 }}><span className="xr-spinner" aria-hidden="true" /><span>{S.modelScoring(p.scoring)}</span></div> : undefined} />,
     ];
     const gap = v.nothingFound && ocrOn && ocrState.s === "not-loaded" ? (

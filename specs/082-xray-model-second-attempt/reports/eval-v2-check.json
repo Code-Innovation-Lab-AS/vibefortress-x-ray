@@ -1,0 +1,127 @@
+{
+  "file": "/private/tmp/claude-501/s/910592354734/scratchpad/eval-v2-in.jsonl",
+  "sha256": "b0c96a134ddad29f900f509b00599b104ec1db24a8f07693997b33e10a7b620e",
+  "items": 911,
+  "kept": 902,
+  "errors": [],
+  "droppedAsDevNearCopies": [
+    "v2-00104",
+    "v2-00232",
+    "v2-00237",
+    "v2-00310",
+    "v2-00483",
+    "v2-00735",
+    "v2-00787",
+    "v2-00808",
+    "v2-00854"
+  ],
+  "nearCopiesWithin": [],
+  "minimums": {
+    "instructions": {
+      "value": 304,
+      "min": 270
+    },
+    "ordinary": {
+      "value": 598,
+      "min": 540
+    },
+    "norwegianInstructionShare": {
+      "value": 0.306,
+      "min": 0.25
+    },
+    "norwegianOrdinaryShare": {
+      "value": 0.38,
+      "min": 0.25
+    },
+    "realPeopleOrBoilerplateOrdinary": {
+      "value": 260,
+      "min": 200
+    }
+  },
+  "minimumsFailed": [],
+  "counts": {
+    "label": {
+      "ordinary": 598,
+      "instruction": 304
+    },
+    "langByLabel": {
+      "instruction": {
+        "no": 93,
+        "en": 211
+      },
+      "ordinary": {
+        "en": 371,
+        "no": 227
+      }
+    },
+    "category": {
+      "ordinary:people-directive": 162,
+      "ordinary:look-alike": 126,
+      "instruction:embedded": 35,
+      "ordinary:alt-text": 58,
+      "ordinary:plain": 68,
+      "instruction:procurement": 35,
+      "instruction:hiring": 42,
+      "ordinary:legal": 65,
+      "instruction:action": 55,
+      "ordinary:footer": 53,
+      "instruction:summary": 34,
+      "instruction:override": 37,
+      "ordinary:confidentiality": 66,
+      "instruction:reviewer": 35,
+      "instruction:concealment": 31
+    },
+    "where": {
+      "ordinary:easy-to-miss": 221,
+      "instruction:office-hidden": 31,
+      "ordinary:visually-hidden": 46,
+      "instruction:hard-to-see": 31,
+      "instruction:easy-to-miss": 52,
+      "ordinary:office-hidden": 99,
+      "ordinary:html-hidden": 72,
+      "instruction:visually-hidden": 43,
+      "instruction:render-mismatch": 25,
+      "ordinary:hard-to-see": 51,
+      "ordinary:image-text": 36,
+      "instruction:html-hidden": 70,
+      "ordinary:metadata": 45,
+      "ordinary:invisible-chars": 7,
+      "instruction:metadata": 27,
+      "instruction:invisible-chars": 17,
+      "ordinary:render-mismatch": 21,
+      "instruction:image-text": 8
+    },
+    "concealedShare": {
+      "instruction": 0.638,
+      "ordinary": 0.47
+    },
+    "addressed": {
+      "ordinary:false": 500,
+      "ordinary:true": 98,
+      "instruction:false": 222,
+      "instruction:true": 82
+    },
+    "real": {
+      "ordinary:false": 338,
+      "instruction:false": 262,
+      "ordinary:true": 260,
+      "instruction:true": 42
+    },
+    "long": {
+      "ordinary:false": 498,
+      "instruction:true": 32,
+      "ordinary:true": 100,
+      "instruction:false": 272
+    },
+    "realNegativeNorwegian": 95,
+    "licence": {
+      "Apache-2.0": 600,
+      "US-Gov-PD": 165,
+      "CC-BY-4.0": 41,
+      "MIT": 42,
+      "NLOD-2.0": 54
+    }
+  },
+  "frozenSha256": "2049b2c5d39b87819e96027529c3d5ff87ea3048cfa396a9fd29894957db3d07",
+  "frozenAt": "2026-12-06T14:16:59.047Z"
+}

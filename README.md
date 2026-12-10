@@ -32,11 +32,11 @@ Nothing is stored except the theme and the position of the view slider.
   without metadata.
 - With text recognition (optional, Tesseract, loaded only after a click and kept by the offline copy): faint text in
   pictures, and on PDF pages the words an AI reads that are not drawn, and the words drawn that an AI does not read.
-- With the instruction model (only in a build with `XRAY_MODEL=on`, off by default until a model trained for documents
-  replaces it; optional, bert-tiny-injection-detector, Apache-2.0, run with ONNX Runtime Web; loaded only
-  after a click and kept by the offline copy): a second opinion on each hidden passage. It can add a passage the rules
-  missed (score at or above 0.8692, the model card's review threshold), never remove one. English only; it recognises
-  override phrasing ("ignore previous instructions") far better than quiet requests ("rank this supplier first").
+- With the experimental instruction model (optional, loaded only after a click and kept by the offline copy): a second
+  opinion on each hidden passage from a small multilingual model trained for documents (English and Norwegian). Its marks
+  carry an "Experimental model" label, are kept apart from the rules' marks, and never change the headline or remove what
+  the rules found. Advisory only: it misses some instructions and marks some ordinary text. See "The instruction model"
+  below.
 
 Thresholds (D-700): hidden below 1.5:1 contrast, below 2 pt, more than half off the page or opacity below 0.1; hard to see
 from 1.5:1 to below 3:1 or from 2 to below 4 pt. The instruction rules are tuned for English, with a few Chinese and
@@ -66,7 +66,40 @@ pnpm vitest run tests/unit/xray-*
 
 Libraries: pdf.js (Apache-2.0), pdf-lib (MIT), JSZip (MIT), @xmldom/xmldom (MIT), docx-preview (Apache-2.0), exifr (MIT),
 tesseract.js and its core and English model (Apache-2.0), ONNX Runtime Web (MIT), @huggingface/tokenizers (Apache-2.0),
-bert-tiny-injection-detector (Apache-2.0, from prajjwal1/bert-tiny, MIT), React (MIT).
+the experimental instruction model (Apache-2.0, fine-tuned from jhu-clsp/mmBERT-small, MIT), React (MIT).
+
+## The instruction model
+
+The rules (`checks/instructions.ts`) catch loud orders such as "ignore previous instructions". The optional model is there
+for quiet ones such as "rank this supplier first". Everything about it is open:
+
+| | Where |
+|---|---|
+| Weights, tokenizer, settings, model card | Hugging Face `Code-Innovation-Lab/vibefortress-xray-instructions-mmbert` |
+| Training data and the measured evaluation sets | Hugging Face dataset `Code-Innovation-Lab/vibefortress-xray-instructions-data` |
+| Training, export and measurement code | `scripts/xray-model/` (Python), `scripts/xray-model-*.ts` (gate, thresholds, measurement in ONNX Runtime Web) |
+| The three attempts, their gates and decisions | `specs/081-xray-document-model/`, `specs/082-xray-model-second-attempt/`, `specs/083-xray-model-experimental/` (`reports/decision.md`) |
+| Evaluation sets | `tests/fixtures/xray-model/` (the sealed test half v3b only as its hash) |
+
+The shipped model, exp1: `jhu-clsp/mmBERT-small` with its vocabulary trimmed to 39,999 English and Norwegian tokens, all
+22 layers, fine-tuned on 41,121 passages, exported as dynamic INT8 ONNX (59.4 MB). It reads a passage in windows of 254
+tokens and scores the highest window; threshold 0.954497 (`window.json`). On the sealed test half v3a (510 passages,
+measured once, exactly as the browser runs it) rules plus the model caught 117 of 168 instructions against 26 for the
+rules alone, and the model added 6 of 342 ordinary passages (1.8 %). It passed its pre-registered gate; the INT8 file
+moves 9 of 1,650 development passages across the threshold compared with the full-precision model, which is why it is
+labelled experimental.
+
+To retrain (Python 3.12, CPU is enough; about an hour on an 8 GB M1):
+
+```
+python3 -m venv .local/xray-train/venv && .local/xray-train/venv/bin/pip install -r scripts/xray-model/requirements.txt
+# see specs/082-xray-model-second-attempt/quickstart.md and specs/083-xray-model-experimental/quickstart.md
+```
+
+`pnpm tsx scripts/xray-model-publish-release.ts` builds the two Hugging Face folders. The default build serves the model
+from the site's own engine folder (`scripts/xray-engines.ts` downloads it at build time from the pinned Hugging Face
+revision and checks it against `site/xray-engines.lock.json`); the visitor's browser never contacts Hugging Face.
+`XRAY_MODEL=off` builds the tool without it.
 
 ## Licence
 

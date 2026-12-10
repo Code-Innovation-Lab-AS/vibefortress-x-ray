@@ -1,0 +1,14 @@
+{
+  "base": "jhu-clsp/mmBERT-small@abc32620dd4f6ab06f5fbe905dc25f310618e09f",
+  "full_vocab": 256000,
+  "kept_vocab": 110099,
+  "seen_tokens": 77276,
+  "merges_kept": 304561,
+  "trim_texts": 68389,
+  "parameters": 84467712,
+  "dev_passages_split_differently": 0,
+  "dev_passages": 748,
+  "corpora": [
+    "corpus-v2-r2.jsonl"
+  ]
+}

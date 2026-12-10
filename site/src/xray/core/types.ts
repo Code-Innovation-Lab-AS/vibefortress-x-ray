@@ -63,7 +63,8 @@ export interface Reason {
 export interface Instruction {
   rules: string[];
   likely: boolean;
-  model?: { score: number; name: string } | null;
+  /** The experimental model's advisory score (D-773); `flagged` is the score at or above its threshold. Never part of `likely`. */
+  model?: { score: number; name: string; flagged?: boolean } | null;
 }
 
 export interface Finding {

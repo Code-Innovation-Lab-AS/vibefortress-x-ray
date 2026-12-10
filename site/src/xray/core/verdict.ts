@@ -15,9 +15,10 @@ export function countsInHeadline(f: Pick<Finding, "kind" | "instruction"> & { re
   return false;
 }
 
-/** Order for every list: reads like an instruction first, then what counts in the headline, then by place. */
+/** Order for every list: reads like an instruction (rules) first, then what the experimental model flags, then what counts
+    in the headline, then by place. */
 export function orderFindings(fs: Finding[]): Finding[] {
-  const rank = (f: Finding) => (f.instruction.likely ? 0 : f.countsInHeadline ? 1 : f.kind === "hard-to-see" ? 2 : 3);
+  const rank = (f: Finding) => (f.instruction.likely ? 0 : f.instruction.model?.flagged ? 1 : f.countsInHeadline ? 2 : f.kind === "hard-to-see" ? 3 : 4);
   const place = (f: Finding) => (f.place.page ?? 0) * 1e6 + (f.place.line ?? 0);
   return [...fs].sort((a, b) => rank(a) - rank(b) || place(a) - place(b));
 }
@@ -35,6 +36,8 @@ export function computeVerdict(doc: Pick<Document, "opened">, findings: Finding[
   const activeContent = findings.filter((f) => (f.kind === "active-content" || f.kind === "external-load") && f.reason.code !== "uri-action").length;
   const metadataFields = findings.filter((f) => f.kind === "metadata").length;
   const instructionCount = findings.filter((f) => f.instruction.likely).length;
+  // The experimental model's marks (D-773) get their own secondary line and never change the headline or the count above.
+  const modelOnly = findings.filter((f) => f.instruction.model?.flagged && !f.instruction.likely).length;
   const notRun = checks.filter((c) => c.status === "failed-partly" || (c.status === "skipped" && /limit|stopped|could not/i.test(c.note ?? ""))).length;
 
   let headline: string;
@@ -48,6 +51,7 @@ export function computeVerdict(doc: Pick<Document, "opened">, findings: Finding[
   const lines: string[] = [];
   if (doc.opened !== "failed") {
     if (instructionCount) lines.push(S.lineInstruction(instructionCount));
+    if (modelOnly) lines.push(S.lineModel(modelOnly));
     if (decodedMessages) lines.push(S.lineDecoded(decodedMessages));
     if (alsoReadWords) lines.push(S.lineAlsoRead(alsoReadWords));
     if (activeContent) lines.push(S.lineActive(activeContent));

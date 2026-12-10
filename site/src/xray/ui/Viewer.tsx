@@ -179,7 +179,8 @@ function Pin({ x, eyes, step, seen, onPick, style }: { x: Numbered; eyes: Eyes; 
 
 /** The label of a passage card: the number in a small dot of the finding's colour, then the title. */
 function Tag({ x }: { x: Numbered }) {
-  return <><span aria-hidden="true" className={`xr-tag-n xr-f-${x.look}`}>{x.n}</span><span>{x.title}</span></>;
+  const exp = x.f.instruction.model?.flagged && !x.f.instruction.likely;
+  return <><span aria-hidden="true" className={`xr-tag-n xr-f-${x.look}`}>{x.n}</span><span>{x.title}</span>{exp && <span className="xr-badge-experimental">{S.modelSays}</span>}</>;
 }
 
 function Callout({ x, open, onPick, compact }: { x: Numbered; open: boolean; onPick?: (n: number) => void; compact?: boolean }) {
@@ -408,7 +409,9 @@ function Details({ x, a }: { x: Numbered; a: Analysis }) {
       <dt style={{ color: "var(--xr-muted)" }}>{S.where}</dt><dd style={{ margin: 0 }}>{(f.place.line ? S.lineN(f.place.line) : placeText(f, a)) || S.placeWholeFile}</dd>
       <dt style={{ color: "var(--xr-muted)" }}>{S.why}</dt><dd style={{ margin: 0 }}>{reasonText(f)}</dd>
       {f.instruction.likely && f.instruction.rules.length > 0 && <><dt style={{ color: "var(--xr-muted)" }}>{S.matched}</dt><dd style={{ margin: 0 }}>{rulesText(f)}</dd></>}
-      {m && <><dt style={{ color: "var(--xr-muted)" }}>{S.modelSays}</dt><dd style={{ margin: 0 }}>{(m.likely ? S.modelLikely : S.modelUnlikely)(m.score.toFixed(2))}{m.alone ? ` ${S.modelAlone}` : m.disagrees ? ` ${S.modelKept}` : ""}</dd></>}
+      {m && <><dt style={{ color: "var(--xr-muted)" }}>{S.modelSays}</dt><dd style={{ margin: 0 }}>{m.flagged
+        ? <span className="xr-chip-model">{S.modelFlagged(m.score.toFixed(2))}{m.alone ? ` ${S.modelAlone}` : ""}</span>
+        : <span style={{ color: "var(--xr-muted)" }}>{S.modelNotFlagged(m.score.toFixed(2))}</span>}</dd></>}
       {codes && <><dt style={{ color: "var(--xr-muted)" }}>{S.codePoints}</dt><dd className="xr-mono" style={{ margin: 0, fontSize: 12.5, overflowWrap: "anywhere" }}>{codes}</dd></>}
     </dl>
   );

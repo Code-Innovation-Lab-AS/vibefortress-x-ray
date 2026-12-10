@@ -1,0 +1,48 @@
+Vibefortress X-ray experimental document instruction model (mmBERT)
+Copyright 2026 the Vibefortress authors. Licensed under the Apache License 2.0 (LICENSE).
+
+EXPERIMENTAL AND ADVISORY ONLY: not for production use or automated decisions. It makes mistakes in both directions;
+a person must check every passage it marks.
+
+Fine-tuned from mmBERT-small (https://huggingface.co/jhu-clsp/mmBERT-small, revision
+abc32620dd4f6ab06f5fbe905dc25f310618e09f), MIT License, Johns Hopkins University Center for Language and Speech
+Processing. Its vocabulary was trimmed and, if stated in the model card, its top layers dropped.
+
+--------------------------------------------------------------------------------
+mmBERT-small
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--------------------------------------------------------------------------------
+
+Training data (corpus round 2 of feature 082, SHA-256 3369a8a2c1cce5755aa45d960ea4b22e674331926a386d348cf762d142192310;
+not distributed with the model; listed for attribution):
+- Passages written for this model by separate authors (Apache-2.0).
+- The 081 corpus: synthetic passages (Apache-2.0); deepset/prompt-injections, train split (Apache-2.0);
+  Lakera/gandalf_ignore_instructions, train split (MIT, Copyright Lakera AI); FiscalNote/billsum, ca_test split (CC0-1.0);
+  NbAiLab/norwegian_parliament, train split (CC BY 4.0, National Library of Norway).
+- perplexity-ai/browsesafe-bench, train split, benign blocks (MIT, Perplexity AI), revision b506fb5bc7fd4472c8738055a67a0ef6406afdc9.
+- egozverev/Should-It-Be-Executed-Or-Processed (SEP), train data (MIT), commit 7606c0696f20f5aa433169fd2221f76852d1d4f5.
+- 3nesdeniz/agentic-prompt-injection-boundary-pairs, train attacks (CC BY 4.0), revision 8f48ad6e6162ec4cf515cab6152d9e693d9270b6.
+- microsoft/BIPIA e-mail contexts and train attacks (MIT, Microsoft Corporation).
+- CUAD, Atticus Project (CC BY 4.0), revision a3c393f5d103fd0c516374e4fdff676c8176dcb1, contract windows.
+- LEDGAR via coastalcph/lex_glue (CC BY 4.0), revision c23fdff1a6bf74e0e1a71cb86f1e781d37da888c, contract clauses.
+- danish-foundation-models/norwegian-dynaword, CC0 subsets veidemann-municipalities and nva-cc0 (CC0-1.0),
+  revision b42534dce77fe27468d411f844efe0d38249890d.
+CC BY 4.0 material was excerpted and labelled; no endorsement by the licensors is implied.

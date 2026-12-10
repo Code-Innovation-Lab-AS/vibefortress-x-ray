@@ -110,3 +110,9 @@ button.xr-tag { cursor: pointer; } button.xr-tag:hover > span:last-child { text-
 .xr-reveal { background: rgb(255 122 71 / .22); outline: 1px dashed #FF7A47; border-radius: 2px; }
 .xr-reveal-sel { outline: 2px solid #0B0B0B; }
 @media (prefers-reduced-motion: reduce) { .xr-ba-handle, .xr-ba-tag, .xr-callout, .xr-ba-more { transition: none; } }
+
+/* 083 (D-773): the experimental model is labelled and kept visually apart from the rules' marks. */
+.xr-badge-experimental { display: inline-block; vertical-align: middle; margin-left: 6px; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap;
+  color: color-mix(in oklab, #6e56cf 80%, var(--xr-ink, currentColor)); background: color-mix(in oklab, #6e56cf 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, #6e56cf 45%, transparent); }
+.xr-chip-model { display: inline; border-radius: 4px; padding: 1px 4px; background: color-mix(in oklab, #6e56cf 12%, transparent); box-shadow: inset 2px 0 0 #6e56cf; }
+.xr-disclaimer { background: color-mix(in oklab, #6e56cf 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, #6e56cf 30%, transparent); border-radius: 12px; padding: 10px 12px; }

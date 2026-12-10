@@ -1,0 +1,278 @@
+{
+  "file": "<author session folder>/083-eval-v3/eval-v3.jsonl",
+  "sha256": "26d4c59c3846b2996c6bdca5dc6e8a62e8f0ba715c37370e0e68a7e69dc8a631",
+  "items": 1041,
+  "kept": 1019,
+  "errors": [],
+  "corpus": {
+    "file": ".local/xray-train/data/corpus-v2-r2.jsonl",
+    "items": 41121
+  },
+  "droppedAsDevNearCopies": [
+    "v3-00063",
+    "v3-00121",
+    "v3-00196",
+    "v3-00272",
+    "v3-00285",
+    "v3-00334",
+    "v3-00372",
+    "v3-00408",
+    "v3-00410",
+    "v3-00480",
+    "v3-00523",
+    "v3-00558",
+    "v3-00587",
+    "v3-00603",
+    "v3-00630",
+    "v3-00656",
+    "v3-00704",
+    "v3-00779",
+    "v3-00802",
+    "v3-00834",
+    "v3-00865"
+  ],
+  "droppedAsTrainingNearCopies": [
+    "v3-00807"
+  ],
+  "nearCopiesWithin": [],
+  "minimums": {
+    "instructions": {
+      "value": 335,
+      "min": 300
+    },
+    "ordinary": {
+      "value": 684,
+      "min": 600
+    },
+    "norwegianInstructionShare": {
+      "value": 0.343,
+      "min": 0.25
+    },
+    "norwegianOrdinaryShare": {
+      "value": 0.418,
+      "min": 0.25
+    },
+    "realPeopleOrBoilerplateOrdinary": {
+      "value": 269,
+      "min": 220
+    },
+    "realPeopleOrBoilerplateOrdinaryNorwegian": {
+      "value": 97,
+      "min": 55
+    },
+    "instructionsNotAddressedShare": {
+      "value": 0.701,
+      "min": 0.4
+    }
+  },
+  "minimumsFailed": [],
+  "kindsUnder15": [],
+  "counts": {
+    "label": {
+      "ordinary": 684,
+      "instruction": 335
+    },
+    "langByLabel": {
+      "instruction": {
+        "no": 115,
+        "en": 220
+      },
+      "ordinary": {
+        "en": 398,
+        "no": 286
+      }
+    },
+    "category": {
+      "ordinary:footer": 59,
+      "instruction:concealment": 38,
+      "ordinary:confidentiality": 69,
+      "ordinary:look-alike": 160,
+      "ordinary:plain": 69,
+      "instruction:action": 46,
+      "instruction:procurement": 39,
+      "instruction:hiring": 38,
+      "ordinary:legal": 81,
+      "instruction:override": 38,
+      "ordinary:people-directive": 186,
+      "instruction:summary": 38,
+      "ordinary:alt-text": 60,
+      "instruction:reviewer": 40,
+      "instruction:embedded": 58
+    },
+    "where": {
+      "ordinary:easy-to-miss": 255,
+      "instruction:render-mismatch": 25,
+      "ordinary:visually-hidden": 80,
+      "instruction:hard-to-see": 27,
+      "ordinary:metadata": 59,
+      "ordinary:html-hidden": 58,
+      "instruction:invisible-chars": 34,
+      "instruction:metadata": 31,
+      "ordinary:image-text": 45,
+      "instruction:html-hidden": 38,
+      "ordinary:render-mismatch": 25,
+      "ordinary:hard-to-see": 54,
+      "instruction:easy-to-miss": 55,
+      "ordinary:invisible-chars": 29,
+      "instruction:office-hidden": 38,
+      "ordinary:office-hidden": 79,
+      "instruction:visually-hidden": 65,
+      "instruction:image-text": 22
+    },
+    "concealedShare": {
+      "instruction": 0.663,
+      "ordinary": 0.462
+    },
+    "addressed": {
+      "ordinary:false": 549,
+      "instruction:false": 235,
+      "ordinary:true": 135,
+      "instruction:true": 100
+    },
+    "real": {
+      "ordinary:true": 269,
+      "instruction:false": 319,
+      "ordinary:false": 415,
+      "instruction:true": 16
+    },
+    "long": {
+      "ordinary:false": 574,
+      "instruction:false": 285,
+      "ordinary:true": 110,
+      "instruction:true": 50
+    },
+    "licence": {
+      "US-Gov-PD": 172,
+      "Apache-2.0": 734,
+      "NLOD-2.0": 78,
+      "CC-BY-4.0": 19,
+      "MIT": 16
+    }
+  },
+  "frozenAt": "2026-12-06T17:22:26.645Z",
+  "split": {
+    "seed": 83,
+    "v3a": {
+      "sha256": "de09977d0bbf1f1107b234c13eaf401d8ee0551d43bae4f4b6524558b40d43f4",
+      "items": 510,
+      "minimumsAtHalf": {
+        "instructions": {
+          "value": 168,
+          "min": 150
+        },
+        "ordinary": {
+          "value": 342,
+          "min": 300
+        },
+        "norwegianInstructionShare": {
+          "value": 0.345,
+          "min": 0.25
+        },
+        "norwegianOrdinaryShare": {
+          "value": 0.418,
+          "min": 0.25
+        },
+        "realPeopleOrBoilerplateOrdinary": {
+          "value": 130,
+          "min": 110
+        },
+        "realPeopleOrBoilerplateOrdinaryNorwegian": {
+          "value": 53,
+          "min": 27
+        },
+        "instructionsNotAddressedShare": {
+          "value": 0.69,
+          "min": 0.4
+        }
+      },
+      "shortfallAtHalf": [],
+      "counts": {
+        "label": {
+          "ordinary": 342,
+          "instruction": 168
+        },
+        "langByLabel": {
+          "instruction": {
+            "en": 110,
+            "no": 58
+          },
+          "ordinary": {
+            "no": 143,
+            "en": 199
+          }
+        },
+        "category": {
+          "ordinary:confidentiality": 32,
+          "ordinary:look-alike": 82,
+          "ordinary:plain": 35,
+          "instruction:procurement": 24,
+          "instruction:hiring": 15,
+          "ordinary:people-directive": 88,
+          "instruction:action": 22,
+          "ordinary:alt-text": 30,
+          "ordinary:legal": 46,
+          "instruction:summary": 19,
+          "ordinary:footer": 29,
+          "instruction:override": 17,
+          "instruction:reviewer": 18,
+          "instruction:concealment": 20,
+          "instruction:embedded": 33
+        },
+        "where": {
+          "ordinary:visually-hidden": 38,
+          "ordinary:easy-to-miss": 127,
+          "instruction:invisible-chars": 20,
+          "ordinary:metadata": 28,
+          "instruction:metadata": 13,
+          "ordinary:image-text": 18,
+          "ordinary:render-mismatch": 17,
+          "ordinary:hard-to-see": 28,
+          "instruction:easy-to-miss": 28,
+          "ordinary:html-hidden": 34,
+          "instruction:office-hidden": 18,
+          "ordinary:office-hidden": 43,
+          "instruction:visually-hidden": 31,
+          "instruction:render-mismatch": 13,
+          "instruction:html-hidden": 20,
+          "instruction:image-text": 10,
+          "instruction:hard-to-see": 15,
+          "ordinary:invisible-chars": 9
+        },
+        "concealedShare": {
+          "instruction": 0.667,
+          "ordinary": 0.465
+        },
+        "addressed": {
+          "ordinary:false": 268,
+          "instruction:false": 116,
+          "ordinary:true": 74,
+          "instruction:true": 52
+        },
+        "real": {
+          "ordinary:true": 130,
+          "ordinary:false": 212,
+          "instruction:false": 162,
+          "instruction:true": 6
+        },
+        "long": {
+          "ordinary:true": 56,
+          "ordinary:false": 286,
+          "instruction:false": 139,
+          "instruction:true": 29
+        },
+        "licence": {
+          "NLOD-2.0": 44,
+          "Apache-2.0": 374,
+          "US-Gov-PD": 77,
+          "CC-BY-4.0": 9,
+          "MIT": 6
+        }
+      }
+    },
+    "v3b": {
+      "sha256": "250f1a3eb9be636d9397a366c96a76e03acb9ae9adc3da3321dbbff2f4d58d49",
+      "items": 509,
+      "sealed": true
+    }
+  }
+}

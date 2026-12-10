@@ -1,0 +1,3 @@
+# Contract: eval v2 item
+
+See `data-model.md`. The checker (`pnpm tsx scripts/xray-model-v2.ts --check-eval-v2 <file>`) enforces: valid JSON per line, required fields and enums, unique ids, licences on the list, the minimums of FR-003 (≥ 270 / 540, ≥ 25 % Norwegian each side, ≥ 200 real people-directed/boilerplate ordinary, ≥ 40 % of instructions not addressed is reported, not enforced, since the spec sets it as the author's target), every `where` present; drops items that are near-copies (word 3-gram Jaccard ≥ 0.6 or equal after normalising) of a development item; adds `long`; writes `eval-v2.jsonl`, `eval-v2.sha256`, copies `SOURCES-v2.md`; prints counts only.

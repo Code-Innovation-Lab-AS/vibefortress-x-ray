@@ -1,0 +1,25 @@
+{
+  "base": "jhu-clsp/mmBERT-small@abc32620dd4f6ab06f5fbe905dc25f310618e09f",
+  "rule": "frequency + merge closure (research R1)",
+  "target": 40000,
+  "full_vocab": 256000,
+  "kept_vocab": 39999,
+  "always_kept": 1714,
+  "distinct_seen": 77471,
+  "stopped_at": {
+    "token_rank": 18757,
+    "frequency": 25
+  },
+  "token_share_covered": 0.98719,
+  "merges_kept": 116971,
+  "texts": 69291,
+  "dev_passages_split_differently": 892,
+  "dev_passages": 1650,
+  "dev_mean_tokens_full": 49.56,
+  "dev_mean_tokens_trimmed": 51.71,
+  "layers": 22,
+  "parameters": 57549312,
+  "embedding_parameters": 15359616,
+  "unknown_in_corpus": 0,
+  "out": ".local/xray-train/mmbert-trim40"
+}

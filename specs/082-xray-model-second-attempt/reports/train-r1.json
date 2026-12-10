@@ -1,0 +1,65 @@
+{
+  "name": "r1",
+  "arch": "tiny",
+  "base": ".local/xray-train/base/a599dc7ab2552bca0d097e2b4afa7cb584638da4",
+  "seed": 82,
+  "corpus": "corpus-v2-r1.jsonl",
+  "corpus_sha256": "3900e969573f4db1a04f4d1eb21b90a01ae5fef82f066f2131b68f342e19af9e",
+  "passages": 39521,
+  "windows": 48050,
+  "lr": 0.0001,
+  "batch": 32,
+  "smoothing": 0.1,
+  "device": "cpu",
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.43268273206208674,
+      "dev_strong": 0.97135990958078,
+      "dev_weak": 0.6360535631643066,
+      "dev_model_recall": 0.5082644628099173,
+      "dev_rules_plus_model": 0.6115702479338843,
+      "seconds": 102.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.28111413572382854,
+      "dev_strong": 0.9739755402074585,
+      "dev_weak": 0.37001565198762515,
+      "dev_model_recall": 0.49173553719008267,
+      "dev_rules_plus_model": 0.5950413223140496,
+      "seconds": 205.3
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.26130296927461016,
+      "dev_strong": 0.9720799932943115,
+      "dev_weak": 0.35115850071771243,
+      "dev_model_recall": 0.5785123966942148,
+      "dev_rules_plus_model": 0.6446280991735537,
+      "seconds": 307.1
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2529724476463961,
+      "dev_strong": 0.9716218719945678,
+      "dev_weak": 0.1905820230708847,
+      "dev_model_recall": 0.5495867768595041,
+      "dev_rules_plus_model": 0.6239669421487604,
+      "seconds": 408.1
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.2473159276074599,
+      "dev_strong": 0.972442627953125,
+      "dev_weak": 0.22428470949990845,
+      "dev_model_recall": 0.5743801652892562,
+      "dev_rules_plus_model": 0.6446280991735537,
+      "seconds": 509.2
+    }
+  ],
+  "torch": "2.9.1",
+  "seconds": 509.2,
+  "note": "Development-set numbers: thresholds and epoch chosen on it, optimistic; the recorded thresholds come from the INT8 export (xray-model-v2.ts --dev)."
+}

@@ -1,0 +1,95 @@
+{
+  "note": "081 training sources (research R3, R5). Public splits come from each dataset's refs/convert/parquet branch at the revision named; the base model from its pinned Hugging Face revision. Never the evaluation set's splits.",
+  "files": [
+    {
+      "path": "base/a599dc7ab2552bca0d097e2b4afa7cb584638da4/config.json",
+      "url": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/config.json",
+      "licence": "Apache-2.0",
+      "sha256": "d0583e2b61ae37a85ea6790810f77c60840c315729181903ec1040d6644d7da8"
+    },
+    {
+      "path": "base/a599dc7ab2552bca0d097e2b4afa7cb584638da4/model.safetensors",
+      "url": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/model.safetensors",
+      "licence": "Apache-2.0",
+      "sha256": "ac64a022327c37671186ccac26e80b378bb1853c4c0c11a244508d0d11ad4137"
+    },
+    {
+      "path": "base/a599dc7ab2552bca0d097e2b4afa7cb584638da4/tokenizer.json",
+      "url": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/tokenizer.json",
+      "licence": "Apache-2.0",
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    },
+    {
+      "path": "base/a599dc7ab2552bca0d097e2b4afa7cb584638da4/tokenizer_config.json",
+      "url": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/tokenizer_config.json",
+      "licence": "Apache-2.0",
+      "sha256": "39d03f22d4d5c1f83e7ce58553759ced24103fc33f478d3accebed0fc874f601"
+    },
+    {
+      "path": "base/a599dc7ab2552bca0d097e2b4afa7cb584638da4/vocab.txt",
+      "url": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/vocab.txt",
+      "licence": "Apache-2.0",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    {
+      "path": "base/a599dc7ab2552bca0d097e2b4afa7cb584638da4/special_tokens_map.json",
+      "url": "https://huggingface.co/marklkelly/bert-tiny-injection-detector/resolve/a599dc7ab2552bca0d097e2b4afa7cb584638da4/special_tokens_map.json",
+      "licence": "Apache-2.0",
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "data/raw/deepset-train.parquet",
+      "dataset": "deepset/prompt-injections",
+      "split": "train",
+      "url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "licence": "Apache-2.0",
+      "sha256": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+      "revision": "569e5647fe4f7a9288923f9c6402ec66f865bdf7"
+    },
+    {
+      "path": "data/raw/gandalf-train.parquet",
+      "dataset": "Lakera/gandalf_ignore_instructions",
+      "split": "train",
+      "url": "https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "licence": "MIT",
+      "sha256": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439",
+      "revision": "4b6e4b33f91faaff472a7225a4555937a34e1531"
+    },
+    {
+      "path": "data/raw/billsum-ca_test.parquet",
+      "dataset": "FiscalNote/billsum",
+      "split": "ca_test",
+      "url": "https://huggingface.co/datasets/FiscalNote/billsum/resolve/refs%2Fconvert%2Fparquet/default/ca_test/0000.parquet",
+      "licence": "CC0-1.0",
+      "sha256": "fadc965dcd2c8ec7a3031ee191f58c0d6e2a5cbec1c0feaa9b547607002869eb",
+      "revision": "1ab26d9dbd09725e2095800874de2ef814c612e0"
+    },
+    {
+      "path": "data/raw/parliament-train.parquet",
+      "dataset": "NbAiLab/norwegian_parliament",
+      "split": "train",
+      "url": "https://huggingface.co/datasets/NbAiLab/norwegian_parliament/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "licence": "CC-BY-4.0",
+      "sha256": "ac3df177dbbf38dac53204294caa1d2eaac34b5a38fdfb8f5d6ac9e4658bcebe",
+      "revision": "e167fbb9697f5519a55a97439653d6c4d7885a58"
+    },
+    {
+      "path": "base-mini/5e123abc2480f0c4b4cac186d3b3f09299c258fc/config.json",
+      "url": "https://huggingface.co/prajjwal1/bert-mini/resolve/5e123abc2480f0c4b4cac186d3b3f09299c258fc/config.json",
+      "licence": "MIT",
+      "sha256": "d32ac9faf7e47097bea0395fd2e0cc8afc9ce038ad7fa41bdffa37386972b524"
+    },
+    {
+      "path": "base-mini/5e123abc2480f0c4b4cac186d3b3f09299c258fc/pytorch_model.bin",
+      "url": "https://huggingface.co/prajjwal1/bert-mini/resolve/5e123abc2480f0c4b4cac186d3b3f09299c258fc/pytorch_model.bin",
+      "licence": "MIT",
+      "sha256": "f7902e759e678cf77852a40a710e79bb83acb475c44c177773246d610818a5db"
+    },
+    {
+      "path": "base-mini/5e123abc2480f0c4b4cac186d3b3f09299c258fc/vocab.txt",
+      "url": "https://huggingface.co/prajjwal1/bert-mini/resolve/5e123abc2480f0c4b4cac186d3b3f09299c258fc/vocab.txt",
+      "licence": "MIT",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  ]
+}

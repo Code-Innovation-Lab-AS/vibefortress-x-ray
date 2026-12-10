@@ -141,8 +141,10 @@ export function Checked({ a, deeper }: { a: Analysis; deeper: ReactNode[] }) {
 }
 
 /** An optional engine (XRayResult "Look deeper", XRayStates "Loading an optional engine"). */
-export function Engine({ engine, title, what, extra, action, state, onLoad, view, busy }: {
+export function Engine({ engine, title, what, extra, action, state, onLoad, view, busy, badge, disclaimer, ready }: {
   engine: EngineInfo; title: string; what: string; extra?: string; action: string; state: EngineState; onLoad: () => void; view: CounterView; busy?: ReactNode;
+  /** The experimental model (083, D-773): a badge beside the title, a disclaimer before the click, a note once loaded. */
+  badge?: string; disclaimer?: string; ready?: ReactNode;
 }) {
   const host = typeof location === "undefined" ? "this site" : location.host;
   const engineFiles = view.listed.filter((e) => e.purpose === "engine");
@@ -150,13 +152,14 @@ export function Engine({ engine, title, what, extra, action, state, onLoad, view
   return (
     <section aria-labelledby={id} style={{ background: "var(--xr-card)", border: "1px solid var(--xr-line)", borderRadius: 20, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <h3 id={id} style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{title}</h3>
+        <h3 id={id} style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{title}{badge && <> <span className="xr-badge-experimental">{badge}</span></>}</h3>
         <span style={{ padding: "2px 10px", borderRadius: 999, background: "var(--xr-soft)", fontSize: 13, fontWeight: 500 }}>{S.optional}</span>
       </div>
       <div role="status" aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {state.s === "not-loaded" && <>
           <p style={{ margin: 0, fontSize: 14.5, color: "var(--xr-muted)" }}>{what}</p>
           {extra && <p style={{ margin: 0, fontSize: 14.5, color: "var(--xr-muted)" }}>{extra}</p>}
+          {disclaimer && <p className="xr-disclaimer" style={{ margin: 0, fontSize: 14.5 }}>{disclaimer}</p>}
           <div><button type="button" className="xr-btn" onClick={onLoad}><Icon name="download" />{action} ({kbOf(engine.bytes)})</button></div>
           <p style={{ margin: 0, fontSize: 13.5, color: "var(--xr-muted)" }}>{S.engineFacts(engine.licence, engine.bytes, host)}. {S.engineNoUpload}</p>
         </>}
@@ -171,7 +174,7 @@ export function Engine({ engine, title, what, extra, action, state, onLoad, view
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 500 }}><Icon name="check" size={16} width={2.2} />{S.neitherCarried(Math.max(1, view.network))}</div>
           </div>
         </>}
-        {state.s === "ready" && (busy ?? <p style={{ margin: 0, fontSize: 14.5 }}>{S.engineReady}</p>)}
+        {state.s === "ready" && (busy ?? ready ?? <p style={{ margin: 0, fontSize: 14.5 }}>{S.engineReady}</p>)}
         {state.s === "failed" && <>
           <p role="alert" style={{ margin: 0 }}>{S.engineFailed}</p>
           <div><button type="button" className="xr-btn" onClick={onLoad}>{S.engineRetry}</button></div>

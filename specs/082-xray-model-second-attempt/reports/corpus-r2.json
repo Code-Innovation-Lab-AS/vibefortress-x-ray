@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "seed": 82,
+  "sha256": "3369a8a2c1cce5755aa45d960ea4b22e674331926a386d348cf762d142192310",
+  "items": 41121,
+  "removed_as_leakage": 4,
+  "removed": [
+    {
+      "family": "written:neg-en:26",
+      "source": "written-082:neg-en",
+      "match": "e-00246"
+    },
+    {
+      "family": "written:neg-en:507",
+      "source": "written-082:neg-en",
+      "match": "v2-00188"
+    },
+    {
+      "family": "written:neg-en:598",
+      "source": "written-082:neg-en",
+      "match": "e-00368"
+    },
+    {
+      "family": "written:neg-no:379",
+      "source": "written-082:neg-no",
+      "match": "v2-00185"
+    }
+  ],
+  "by_part": {
+    "corpus-081": {
+      "ordinary": 16835,
+      "instruction": 10941
+    },
+    "browsesafe-benign": {
+      "ordinary": 3000
+    },
+    "sep": {
+      "instruction": 1500,
+      "ordinary": 1500
+    },
+    "boundary-attacks": {
+      "instruction": 420
+    },
+    "bipia-email": {
+      "ordinary": 50,
+      "instruction": 1500
+    },
+    "written-neg-en": {
+      "ordinary": 665
+    },
+    "written-neg-no": {
+      "ordinary": 658
+    },
+    "written-pairs": {
+      "ordinary": 358,
+      "instruction": 358
+    },
+    "pool-random": {
+      "ordinary": 4000
+    },
+    "mined": {
+      "ordinary": 600
+    },
+    "mof": {
+      "ordinary": 1000
+    }
+  },
+  "label": {
+    "ordinary": 26889,
+    "instruction": 14232
+  },
+  "lang": {
+    "ordinary/en": 19063,
+    "instruction/en": 11924,
+    "instruction/no": 2308,
+    "ordinary/no": 7826
+  },
+  "licence": {
+    "MIT": 7914,
+    "CC0-1.0": 6297,
+    "CC-BY-4.0": 6863,
+    "Apache-2.0": 17648,
+    "CC-BY-4.0 + Apache-2.0": 1097,
+    "CC0-1.0 + Apache-2.0": 1299,
+    "Apache-2.0 + Apache-2.0": 3
+  },
+  "with_span": 2994,
+  "pool_sha256": "b65fc4d8ac55f96d8f783e7476c978189b1a1e1e386bdea19962c2536b105c1d"
+}

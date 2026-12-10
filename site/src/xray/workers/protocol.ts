@@ -30,7 +30,7 @@ export type ModelIn =
   | { type: "score"; job: number; passages: { findingId: string; text: string }[] };
 export type ModelOut =
   | { type: "progress"; loaded: number; total: number }
-  | { type: "ready" }
+  | { type: "ready"; threshold: number }
   | { type: "scores"; job: number; results: { findingId: string; score: number }[] }
   | { type: "failed"; job?: number; message: string }
   | { type: "net"; source: string; entries: RawEntry[] };

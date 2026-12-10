@@ -1,0 +1,16 @@
+{
+  "run": "cand1",
+  "arch": "tiny",
+  "int8_sha256": "41ac5628429d0b35b08f75cecb78a23920a9c55a6ce8ee6d50b872c67270fb13",
+  "int8_bytes": 4496642,
+  "window": 126,
+  "opset": 14,
+  "parity": {
+    "max_abs_diff": 0.2855091989040375,
+    "flips_at_strong": 3,
+    "strong_python": 0.9775930653081665,
+    "weak_python": 0.30310270290238955
+  },
+  "onnxruntime": "1.23.2",
+  "torch": "2.9.1"
+}

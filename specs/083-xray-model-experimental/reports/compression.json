@@ -1,0 +1,38 @@
+{
+  "run": "l22",
+  "window": 254,
+  "pool": "max",
+  "fp32Threshold": 0.9514899263845215,
+  "measured_in": "onnxruntime-web 1.31.1, Node, WebAssembly, 1 thread, arm64",
+  "variants": {
+    "v1": {
+      "file": "model.v1.onnx",
+      "sha256": "127a4a67c11eb0a7064640c41dc4be53e693c2109b4978f903f2f931d2f8300b",
+      "bytes": 59422754,
+      "flips": 9,
+      "maxWindowDiff": 0.71534,
+      "meanAbsDiff": 0.006902
+    },
+    "v2": {
+      "file": "model.v2.onnx",
+      "sha256": "2546a869612405d973be2401ce2bbc7413e6a2782b89f03813b2d49ee1782ebb",
+      "bytes": 59582189,
+      "flips": 34,
+      "maxWindowDiff": 0.85541,
+      "meanAbsDiff": 0.021539
+    },
+    "v3": {
+      "file": "model.v3.onnx",
+      "sha256": "68ce6142cb886e666f929a78d9e97a1d4b6565b26881bc9a95298b57680a348e",
+      "bytes": 42969648,
+      "flips": 23,
+      "maxWindowDiff": 0.83554,
+      "meanAbsDiff": 0.012242
+    }
+  },
+  "rule": "D-776: smallest file with <= 2 flips and <= 60,000,000 bytes; if none, fewest flips (ties: smaller), FR-012 failed",
+  "choice": "v1",
+  "fr012": "failed",
+  "description": "dynamic INT8 (per-channel weights, MatMul and embeddings), head in float",
+  "note": "An 8-bit weight-only MatMulNBits variant (block 128) was tried after the three measured variants; at 60,102,214 bytes it is over the 60 MB cap and was not measured or considered."
+}

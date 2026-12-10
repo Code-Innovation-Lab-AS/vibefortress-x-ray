@@ -1,0 +1,38 @@
+{
+  "name": "cand2",
+  "arch": "mmbert",
+  "base": ".local/xray-train/mmbert-trim",
+  "seed": 82,
+  "corpus": "corpus-v2-r2.jsonl",
+  "corpus_sha256": "3369a8a2c1cce5755aa45d960ea4b22e674331926a386d348cf762d142192310",
+  "passages": 41121,
+  "windows": 42040,
+  "lr": 5e-05,
+  "batch": 16,
+  "smoothing": 0.1,
+  "device": "cpu",
+  "best_epoch": 1,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.29149219651204084,
+      "dev_strong": 0.7853235016332397,
+      "dev_weak": 0.12065540354116058,
+      "dev_model_recall": 0.8429752066115702,
+      "dev_rules_plus_model": 0.9008264462809917,
+      "seconds": 2248.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.23959417312514997,
+      "dev_strong": 0.34093377094133,
+      "dev_weak": 0.11575872551066971,
+      "dev_model_recall": 0.7644628099173554,
+      "dev_rules_plus_model": 0.8223140495867769,
+      "seconds": 4657.2
+    }
+  ],
+  "torch": "2.9.1",
+  "seconds": 4657.8,
+  "note": "Development-set numbers: thresholds and epoch chosen on it, optimistic; the recorded thresholds come from the INT8 export (xray-model-v2.ts --dev)."
+}

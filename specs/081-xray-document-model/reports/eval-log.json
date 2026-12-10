@@ -1,0 +1,20 @@
+[
+  {
+    "at": "2026-12-06T12:24:13.713Z",
+    "kind": "baseline",
+    "evalSha256": "2466eaa18e89d2ace7e1ade6ba4afbb8017c6bbd60e53813e518e0bf435cea3f",
+    "note": "rules, bert-tiny-injection-detector a599dc7 at 0.8692, both"
+  },
+  {
+    "at": "2026-12-06T12:34:07.186Z",
+    "kind": "gate",
+    "evalSha256": "2466eaa18e89d2ace7e1ade6ba4afbb8017c6bbd60e53813e518e0bf435cea3f",
+    "note": "doc-tiny-1 at 0.9336"
+  },
+  {
+    "at": "2026-12-06T12:50:56.940Z",
+    "kind": "gate",
+    "evalSha256": "2466eaa18e89d2ace7e1ade6ba4afbb8017c6bbd60e53813e518e0bf435cea3f",
+    "note": "doc-mini-1 at 0.9888767004013062"
+  }
+]

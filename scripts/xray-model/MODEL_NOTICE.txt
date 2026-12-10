@@ -1,0 +1,42 @@
+Vibefortress X-ray document instruction model
+Copyright 2026 the Vibefortress authors. Licensed under the Apache License 2.0 (LICENSE).
+
+Fine-tuned from bert-tiny-injection-detector (https://huggingface.co/marklkelly/bert-tiny-injection-detector, revision
+a599dc7ab2552bca0d097e2b4afa7cb584638da4), Apache License 2.0. Its NOTICE follows.
+
+--------------------------------------------------------------------------------
+bert-tiny-injection-detector
+Copyright 2026
+
+This product incorporates the following third-party components:
+
+--------------------------------------------------------------------------------
+prajjwal1/bert-tiny
+Copyright (c) Prajjwal Bhargava
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--------------------------------------------------------------------------------
+
+Training data (not distributed with the model; listed for attribution):
+- Synthetic passages written for this model (Apache-2.0).
+- deepset/prompt-injections, train split (Apache-2.0), https://huggingface.co/datasets/deepset/prompt-injections
+- Lakera/gandalf_ignore_instructions, train split (MIT, Copyright Lakera AI), https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions
+- FiscalNote/billsum, ca_test split (CC0-1.0), https://huggingface.co/datasets/FiscalNote/billsum
+- NbAiLab/norwegian_parliament, train split (CC BY 4.0, National Library of Norway), https://huggingface.co/datasets/NbAiLab/norwegian_parliament

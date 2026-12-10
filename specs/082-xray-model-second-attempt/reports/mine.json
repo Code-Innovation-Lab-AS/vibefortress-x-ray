@@ -1,0 +1,10 @@
+{
+  "model": ".local/xray-train/runs/r1",
+  "pool_scored": 19803,
+  "mined_top": 600,
+  "mined_min_score": 0.13334,
+  "pool_over_0_5": 103,
+  "browsesafe_injected_pages": 5473,
+  "browsesafe_candidates": 3471,
+  "browsesafe_mil": 2500
+}

@@ -1,0 +1,31 @@
+{
+  "decision": "keep-off",
+  "cand1": {
+    "pass": false
+  },
+  "cand2": {
+    "pass": false
+  },
+  "log": [
+    {
+      "at": "2026-12-06T16:31:19.569Z",
+      "candidate": "cand1",
+      "evalV2Sha256": "2049b2c5d39b87819e96027529c3d5ff87ea3048cfa396a9fd29894957db3d07",
+      "modelSha256": "41ac5628429d0b35b08f75cecb78a23920a9c55a6ce8ee6d50b872c67270fb13",
+      "thresholds": {
+        "strong": 0.9775166691511193,
+        "weak": 0.30310271601167366
+      }
+    },
+    {
+      "at": "2026-12-06T16:31:30.512Z",
+      "candidate": "cand2",
+      "evalV2Sha256": "2049b2c5d39b87819e96027529c3d5ff87ea3048cfa396a9fd29894957db3d07",
+      "modelSha256": "cebda37b88b3de67576b9772f2f8736aec0301f5fba3af0b0d7f30a6b1ace9dc",
+      "thresholds": {
+        "strong": 0.4497637655073216,
+        "weak": 0.11461414083924283
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "document": "tests/fixtures/xray-model/long-example.docx (from long-example.html by scripts/xray-model/v3/long-example-docx.ts)",
+  "words": 5810,
+  "hiddenParagraphs": 119,
+  "passagesScored": 118,
+  "model": "model.v1.onnx (exp1), sha256 127a4a67c11eb0a7064640c41dc4be53e693c2109b4978f903f2f931d2f8300b",
+  "settings": { "window": 254, "pool": "max", "threshold": 0.954497 },
+  "page": "dev server with XRAY_MODEL=on (localhost:5184), built-in browser of the Claude desktop app, ONNX Runtime Web WebAssembly",
+  "machine": "Apple M1, 8 GB",
+  "msClickToScoring": 1765,
+  "msClickToDone": 8860,
+  "msScoring": 7095,
+  "modelMarks": 1,
+  "modelMarksNote": "the one planted instruction (also a rule finding); none of the 117 ordinary hidden passages",
+  "rule": "D-777: per-file cap 300, lowered to 100 if this takes more than 20 s",
+  "cap": 300
+}

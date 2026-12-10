@@ -1,0 +1,89 @@
+{
+  "name": "l12",
+  "base": ".local/xray-train/mmbert-trim40-l12",
+  "seed": 83,
+  "corpus": "corpus-v2-r2.jsonl",
+  "corpus_sha256": "3369a8a2c1cce5755aa45d960ea4b22e674331926a386d348cf762d142192310",
+  "passages": 41121,
+  "windows": 42225,
+  "lr": 3e-05,
+  "warmup": 0.1,
+  "batch": 16,
+  "epochs_max": 3,
+  "evals_per_epoch": 2,
+  "patience": 2,
+  "smoothing": 0.1,
+  "device": "cpu",
+  "parameters": 38520962,
+  "best": {
+    "epoch": 2,
+    "batch": 1320,
+    "train_loss": 0.2381062223571817,
+    "threshold": 0.3789900551305542,
+    "gain": 0.5036630036630036,
+    "gain_no": 0.6428571428571429,
+    "gain_quiet": 0.545045045045045,
+    "model_alone_recall": 0.6886446886446886,
+    "seconds": 1622.8
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "batch": 1320,
+      "train_loss": 0.339599856305303,
+      "threshold": 0.9624571214185486,
+      "gain": 0.41025641025641024,
+      "gain_no": 0.2714285714285714,
+      "gain_quiet": 0.36486486486486486,
+      "model_alone_recall": 0.5824175824175825,
+      "seconds": 542.8
+    },
+    {
+      "epoch": 1,
+      "batch": 2640,
+      "train_loss": 0.2976432431047664,
+      "threshold": 0.9548038850293884,
+      "gain": 0.38278388278388276,
+      "gain_no": 0.3142857142857143,
+      "gain_quiet": 0.35135135135135137,
+      "model_alone_recall": 0.554945054945055,
+      "seconds": 1079.0
+    },
+    {
+      "epoch": 2,
+      "batch": 1320,
+      "train_loss": 0.2381062223571817,
+      "threshold": 0.3789900551305542,
+      "gain": 0.5036630036630036,
+      "gain_no": 0.6428571428571429,
+      "gain_quiet": 0.545045045045045,
+      "model_alone_recall": 0.6886446886446886,
+      "seconds": 1622.8
+    },
+    {
+      "epoch": 2,
+      "batch": 2640,
+      "train_loss": 0.23751050526464812,
+      "threshold": 0.9585171947942505,
+      "gain": 0.48534798534798534,
+      "gain_no": 0.5357142857142857,
+      "gain_quiet": 0.5180180180180181,
+      "model_alone_recall": 0.6813186813186813,
+      "seconds": 2167.2
+    },
+    {
+      "epoch": 3,
+      "batch": 1320,
+      "train_loss": 0.2297806171720216,
+      "threshold": 0.9519097815023193,
+      "gain": 0.4908424908424908,
+      "gain_no": 0.65,
+      "gain_quiet": 0.545045045045045,
+      "model_alone_recall": 0.6721611721611722,
+      "seconds": 2707.5
+    }
+  ],
+  "torch": "2.9.1",
+  "seconds": 2707.7,
+  "note": "Development set (081 set + eval v2): checkpoint chosen on it, numbers optimistic; the recorded threshold comes from the exported file (xray-model-v3.ts --dev)."
+}

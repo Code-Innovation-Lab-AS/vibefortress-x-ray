@@ -1,0 +1,18 @@
+{
+  "decision": "behind-switch",
+  "candidate": "exp1",
+  "pass": true,
+  "bytes": 59422754,
+  "flips": 9,
+  "parityFile": "specs/083-xray-model-experimental/reports/parity-model.v1-254-max.json",
+  "log": [
+    {
+      "at": "2026-12-06T20:03:28.117Z",
+      "candidate": "exp1",
+      "half": "v3a",
+      "evalSha256": "de09977d0bbf1f1107b234c13eaf401d8ee0551d43bae4f4b6524558b40d43f4",
+      "modelSha256": "127a4a67c11eb0a7064640c41dc4be53e693c2109b4978f903f2f931d2f8300b",
+      "threshold": 0.9544972109418872
+    }
+  ]
+}

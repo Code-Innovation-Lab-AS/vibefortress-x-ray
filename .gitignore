@@ -2,3 +2,7 @@ node_modules/
 dist/
 .cache/
 site/public/tools/x-ray/engines/
+
+# Model training: Python bytecode, and local runs, corpora and publish folders (never committed)
+__pycache__/
+.local/

@@ -1,0 +1,32 @@
+{
+  "rule": "D-775",
+  "full": {
+    "name": "l22",
+    "epoch": 2,
+    "batch": 2640,
+    "train_loss": 0.23810743380256347,
+    "threshold": 0.9514899263845215,
+    "gain": 0.5531135531135531,
+    "gain_no": 0.7214285714285714,
+    "gain_quiet": 0.5720720720720721,
+    "model_alone_recall": 0.7545787545787546,
+    "seconds": 4374.6,
+    "parameters": 57697922
+  },
+  "small": {
+    "name": "l12",
+    "epoch": 2,
+    "batch": 1320,
+    "train_loss": 0.2381062223571817,
+    "threshold": 0.3789900551305542,
+    "gain": 0.5036630036630036,
+    "gain_no": 0.6428571428571429,
+    "gain_quiet": 0.545045045045045,
+    "model_alone_recall": 0.6886446886446886,
+    "seconds": 1622.8,
+    "parameters": 38520962
+  },
+  "small_within_tolerance": false,
+  "choice": "l22",
+  "note": "PyTorch FP32 scores on the development set at each model's own 1 % threshold; development numbers are optimistic."
+}

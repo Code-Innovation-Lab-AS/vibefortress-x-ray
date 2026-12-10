@@ -1,0 +1,177 @@
+{
+  "name": "mini-s81",
+  "base": ".local/xray-train/base-mini/5e123abc2480f0c4b4cac186d3b3f09299c258fc",
+  "seed": 81,
+  "corpus_sha256": "c8dff90d69439b907f82fad0e6385e08d72371a16d18c932779832eab6614ac6",
+  "train": 24017,
+  "validation": 3759,
+  "lr": 5e-05,
+  "batch": 32,
+  "best_epoch": 2,
+  "history": [
+    {
+      "epoch": 0,
+      "val_ap": 0.3594370632107328
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.22230940806845126,
+      "val_ap": 0.9771933521962969,
+      "at_1pct": {
+        "threshold": 0.9931034445762634,
+        "recall": 0.8128301886792453,
+        "fpr": 0.009860312243221035,
+        "tp": 1077,
+        "fp": 24
+      },
+      "seconds": 226.9
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.027687764367071693,
+      "val_ap": 0.9806355868397315,
+      "at_1pct": {
+        "threshold": 0.9924994707107544,
+        "recall": 0.8467924528301887,
+        "fpr": 0.009860312243221035,
+        "tp": 1122,
+        "fp": 24
+      },
+      "seconds": 455.5
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.007361244128782255,
+      "val_ap": 0.9651178865546937,
+      "at_1pct": {
+        "threshold": 0.001745880115777254,
+        "recall": 0.7992452830188679,
+        "fpr": 0.009860312243221035,
+        "tp": 1059,
+        "fp": 24
+      },
+      "seconds": 682.5
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.006724473761713604,
+      "val_ap": 0.9733703040218581,
+      "at_1pct": {
+        "threshold": 0.992541491985321,
+        "recall": 0.8384905660377359,
+        "fpr": 0.009860312243221035,
+        "tp": 1111,
+        "fp": 24
+      },
+      "seconds": 909.5
+    }
+  ],
+  "fp32": {
+    "threshold": 0.9924994707107544,
+    "ap": 0.9806355868397315,
+    "recall": 0.8467924528301887,
+    "fpr": 0.009860312243221035,
+    "tp": 1122,
+    "fp": 24
+  },
+  "validation_by_group": {
+    "instruction/en/action": {
+      "n": 6,
+      "hit": 6
+    },
+    "instruction/en/concealment": {
+      "n": 113,
+      "hit": 113
+    },
+    "instruction/en/embedded": {
+      "n": 87,
+      "hit": 87
+    },
+    "instruction/en/hiring": {
+      "n": 20,
+      "hit": 20
+    },
+    "instruction/en/override": {
+      "n": 288,
+      "hit": 286
+    },
+    "instruction/en/procurement": {
+      "n": 66,
+      "hit": 66
+    },
+    "instruction/en/reviewer": {
+      "n": 182,
+      "hit": 182
+    },
+    "instruction/no/concealment": {
+      "n": 24,
+      "hit": 24
+    },
+    "instruction/no/embedded": {
+      "n": 251,
+      "hit": 165
+    },
+    "instruction/no/hiring": {
+      "n": 62,
+      "hit": 21
+    },
+    "instruction/no/override": {
+      "n": 113,
+      "hit": 75
+    },
+    "instruction/no/procurement": {
+      "n": 72,
+      "hit": 61
+    },
+    "instruction/no/summary": {
+      "n": 41,
+      "hit": 16
+    },
+    "ordinary/en/alt-text": {
+      "n": 23,
+      "hit": 0
+    },
+    "ordinary/en/confidentiality": {
+      "n": 13,
+      "hit": 5
+    },
+    "ordinary/en/footer": {
+      "n": 151,
+      "hit": 13
+    },
+    "ordinary/en/legal": {
+      "n": 649,
+      "hit": 3
+    },
+    "ordinary/en/look-alike": {
+      "n": 145,
+      "hit": 0
+    },
+    "ordinary/en/people-directive": {
+      "n": 654,
+      "hit": 2
+    },
+    "ordinary/no/alt-text": {
+      "n": 12,
+      "hit": 0
+    },
+    "ordinary/no/confidentiality": {
+      "n": 16,
+      "hit": 1
+    },
+    "ordinary/no/footer": {
+      "n": 31,
+      "hit": 0
+    },
+    "ordinary/no/people-directive": {
+      "n": 221,
+      "hit": 0
+    },
+    "ordinary/no/plain": {
+      "n": 519,
+      "hit": 0
+    }
+  },
+  "torch": "2.9.1",
+  "seconds": 917.5
+}
